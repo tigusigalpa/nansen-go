@@ -2,7 +2,8 @@ package nansen
 
 import "context"
 
-// HistoricalService provides access to backtesting (v1beta1) endpoints.
+// HistoricalService provides access to the point-in-time backtesting endpoints. They are stable under /api/v1/
+// since 2026-10-15; Nansen removes their /api/v1beta1/ aliases on 2027-01-13.
 type HistoricalService struct {
 	client *Client
 }
@@ -47,7 +48,7 @@ type TGMHistoricalTokenFlowSummaryResponse struct {
 // HistoricalTokenFlowSummary returns temporally-correct token flow intelligence.
 func (s *HistoricalService) HistoricalTokenFlowSummary(ctx context.Context, req *TGMHistoricalTokenFlowSummaryRequest) (*TGMHistoricalTokenFlowSummaryResponse, error) {
 	resp := &TGMHistoricalTokenFlowSummaryResponse{}
-	if err := s.client.doRequest(ctx, "POST", "/api/v1beta1/tgm/historical-token-flow-summary", req, resp); err != nil {
+	if err := s.client.doRequest(ctx, "POST", "/api/v1/tgm/historical-token-flow-summary", req, resp); err != nil {
 		return nil, err
 	}
 	return resp, nil
@@ -58,6 +59,7 @@ func (s *HistoricalService) HistoricalTokenFlowSummary(ctx context.Context, req 
 type HistoricalSmartMoneyFilterType string
 
 // HistoricalLabelFund through HistoricalLabelSmartHLPerpsTrader identify historical smart-money cohorts.
+// HistoricalLabelFund stays valid here: snapshots before 2026-09-09 can still contain Fund-labelled wallets.
 const (
 	HistoricalLabelFund               HistoricalSmartMoneyFilterType = "Fund"
 	HistoricalLabelSmartTrader        HistoricalSmartMoneyFilterType = "Smart Trader"
@@ -111,7 +113,7 @@ type SmartMoneyHistoricalTokenBalancesResponse struct {
 // HistoricalSmartMoneyTokenBalances returns point-in-time smart-money token balances.
 func (s *HistoricalService) HistoricalSmartMoneyTokenBalances(ctx context.Context, req *SmartMoneyHistoricalTokenBalancesRequest) (*SmartMoneyHistoricalTokenBalancesResponse, error) {
 	resp := &SmartMoneyHistoricalTokenBalancesResponse{}
-	if err := s.client.doRequest(ctx, "POST", "/api/v1beta1/smart-money/historical-token-balances", req, resp); err != nil {
+	if err := s.client.doRequest(ctx, "POST", "/api/v1/smart-money/historical-token-balances", req, resp); err != nil {
 		return nil, err
 	}
 	return resp, nil

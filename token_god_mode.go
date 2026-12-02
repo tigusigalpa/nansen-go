@@ -215,7 +215,9 @@ func (s *TokenGodModeService) FlowIntelligence(ctx context.Context, req *TGMFlow
 // TGMWhoBoughtSoldSortField enumerates the sortable fields.
 type TGMWhoBoughtSoldSortField string
 
-// WhoBoughtSoldSortBoughtVolumeUSD through WhoBoughtSoldSortSoldTokenVolume are sortable fields.
+// WhoBoughtSoldSortBoughtVolumeUSD through WhoBoughtSoldSortNetVolumeUSD are sortable fields. Since 2026-10-30
+// token_trade_volume and trade_volume_usd are total volume (bought plus sold); the default sort is
+// net_token_volume descending.
 const (
 	WhoBoughtSoldSortBoughtVolumeUSD   TGMWhoBoughtSoldSortField = "bought_volume_usd"
 	WhoBoughtSoldSortSoldVolumeUSD     TGMWhoBoughtSoldSortField = "sold_volume_usd"
@@ -223,6 +225,8 @@ const (
 	WhoBoughtSoldSortTradeVolumeUSD    TGMWhoBoughtSoldSortField = "trade_volume_usd"
 	WhoBoughtSoldSortBoughtTokenVolume TGMWhoBoughtSoldSortField = "bought_token_volume"
 	WhoBoughtSoldSortSoldTokenVolume   TGMWhoBoughtSoldSortField = "sold_token_volume"
+	WhoBoughtSoldSortNetTokenVolume    TGMWhoBoughtSoldSortField = "net_token_volume"
+	WhoBoughtSoldSortNetVolumeUSD      TGMWhoBoughtSoldSortField = "net_volume_usd"
 )
 
 // TGMWhoBoughtSoldFilters limits who-bought-sold results.
@@ -237,6 +241,8 @@ type TGMWhoBoughtSoldFilters struct {
 	BoughtVolumeUSD         *NumericRangeFilter `json:"bought_volume_usd,omitempty"`
 	SoldVolumeUSD           *NumericRangeFilter `json:"sold_volume_usd,omitempty"`
 	TradeVolumeUSD          *NumericRangeFilter `json:"trade_volume_usd,omitempty"`
+	NetTokenVolume          *NumericRangeFilter `json:"net_token_volume,omitempty"`
+	NetVolumeUSD            *NumericRangeFilter `json:"net_volume_usd,omitempty"`
 }
 
 // TGMWhoBoughtSoldRequest specifies a who-bought-sold query.
@@ -260,6 +266,10 @@ type TGMWhoBoughtSold struct {
 	BoughtVolumeUSD   *float64 `json:"bought_volume_usd,omitempty"`
 	SoldVolumeUSD     *float64 `json:"sold_volume_usd,omitempty"`
 	TradeVolumeUSD    *float64 `json:"trade_volume_usd,omitempty"`
+	// NetTokenVolume and NetVolumeUSD are bought minus sold for BUY rows and sold minus bought for SELL rows,
+	// the meaning TokenTradeVolume and TradeVolumeUSD had before 2026-10-30; those are now total volume.
+	NetTokenVolume *float64 `json:"net_token_volume,omitempty"`
+	NetVolumeUSD   *float64 `json:"net_volume_usd,omitempty"`
 }
 
 // TGMWhoBoughtSoldResponse contains paginated who-bought-sold results.
