@@ -100,6 +100,10 @@ type SmartMoneyLabel string
 
 // LabelFund through LabelSmartHLPerpsTrader identify smart-money cohorts.
 const (
+	// Deprecated: Funds left the Smart Money cohort on 2026-09-09. On the current Smart Money and Token
+	// Screener endpoints, including LabelFund matches no wallets and excluding it has no effect. Nansen may
+	// reject it on smart-money holdings after 2026-12-22 and on the other endpoints after 2027-01-27. Use
+	// HistoricalLabelFund for historical snapshots; Hyperliquid perp endpoints still match Fund labels.
 	LabelFund               SmartMoneyLabel = "Fund"
 	LabelSmartTrader        SmartMoneyLabel = "Smart Trader"
 	Label30DSmartTrader     SmartMoneyLabel = "30D Smart Trader"

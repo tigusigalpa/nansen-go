@@ -116,7 +116,7 @@ The API surface is split into services that hang off the client:
 - `client.TokenGodMode` — the token screener, flow intelligence, and who-bought-sold.
 - `client.Profiler` — current balances, labels (including premium labels), and DEX trade history for an address.
 - `client.Portfolio` — DeFi holdings.
-- `client.Historical` — the backtesting endpoints under `/api/v1beta1/`.
+- `client.Historical` — the point-in-time backtesting endpoints (stable under `/api/v1/` since 2026-10-15).
 
 ## When things go wrong
 
@@ -222,7 +222,7 @@ for _, label := range labels.Data {
 
 ### Historical Smart Money holdings
 
-`HistoricalHoldings` is a v1 daily-snapshot endpoint. It is distinct from the v1beta1 `as_of_date` backtesting
+`HistoricalHoldings` is a v1 daily-snapshot endpoint. It is distinct from the `as_of_date` backtesting
 endpoint. Its economic fields use `ExactNumber`, preserving the provider's numeric JSON lexeme; check `Present` and
 `Null` before reading `Lexeme` when absent, `null`, and zero must remain distinct.
 
@@ -301,8 +301,8 @@ The exact current-balance and Smart Money schemas are documented by Nansen under
 
 ### Historical Data (Backtesting)
 
-- `POST /api/v1beta1/tgm/historical-token-flow-summary`
-- `POST /api/v1beta1/smart-money/historical-token-balances`
+- `POST /api/v1/tgm/historical-token-flow-summary`
+- `POST /api/v1/smart-money/historical-token-balances`
 
 ## Testing
 

@@ -11,8 +11,9 @@ type ProfilerLabelsChain string
 
 // ProfilerLabelsChainAll through ProfilerLabelsChainTron are supported by address labels.
 const (
-	ProfilerLabelsChainAll         ProfilerLabelsChain = "all"
-	ProfilerLabelsChainArbitrum    ProfilerLabelsChain = "arbitrum"
+	ProfilerLabelsChainAll      ProfilerLabelsChain = "all"
+	ProfilerLabelsChainArbitrum ProfilerLabelsChain = "arbitrum"
+	// Deprecated: Nansen retires the Arc chain on 2027-02-01; requests that name it are then rejected.
 	ProfilerLabelsChainArc         ProfilerLabelsChain = "arc"
 	ProfilerLabelsChainAvalanche   ProfilerLabelsChain = "avalanche"
 	ProfilerLabelsChainBase        ProfilerLabelsChain = "base"

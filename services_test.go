@@ -33,11 +33,11 @@ func TestServicesUseExpectedEndpoints(t *testing.T) {
 		{"address balance", "/api/v1/profiler/address/current-balance", func(ctx context.Context) error { _, err := client.Profiler.AddressCurrentBalance(ctx, nil); return err }},
 		{"profiler DEX trades", "/api/v1/profiler/dex-trades", func(ctx context.Context) error { _, err := client.Profiler.AddressDEXTrades(ctx, nil); return err }},
 		{"DeFi holdings", "/api/v1/portfolio/defi-holdings", func(ctx context.Context) error { _, err := client.Portfolio.DeFiHoldings(ctx, nil); return err }},
-		{"historical token flow", "/api/v1beta1/tgm/historical-token-flow-summary", func(ctx context.Context) error {
+		{"historical token flow", "/api/v1/tgm/historical-token-flow-summary", func(ctx context.Context) error {
 			_, err := client.Historical.HistoricalTokenFlowSummary(ctx, nil)
 			return err
 		}},
-		{"historical token balances", "/api/v1beta1/smart-money/historical-token-balances", func(ctx context.Context) error {
+		{"historical token balances", "/api/v1/smart-money/historical-token-balances", func(ctx context.Context) error {
 			_, err := client.Historical.HistoricalSmartMoneyTokenBalances(ctx, nil)
 			return err
 		}},
