@@ -17,6 +17,7 @@ type SmartMoneyHistoricalHoldingsChain string
 
 // HistoricalHoldingsChainArc through HistoricalHoldingsChainSolana are supported by historical holdings.
 const (
+	// Deprecated: Nansen retires the Arc chain on 2027-02-01; requests that name it are then rejected.
 	HistoricalHoldingsChainArc       SmartMoneyHistoricalHoldingsChain = "arc"
 	HistoricalHoldingsChainBase      SmartMoneyHistoricalHoldingsChain = "base"
 	HistoricalHoldingsChainBNB       SmartMoneyHistoricalHoldingsChain = "bnb"
@@ -60,14 +61,16 @@ type SmartMoneyHistoricalHoldingsRequest struct {
 
 // SmartMoneyHistoricalHolding contains one provider-dated daily holding snapshot.
 type SmartMoneyHistoricalHolding struct {
-	Date                    string      `json:"date"`
-	Chain                   string      `json:"chain"`
-	TokenAddress            string      `json:"token_address"`
-	TokenSymbol             string      `json:"token_symbol"`
-	TokenSectors            []string    `json:"token_sectors"`
-	SmartMoneyLabels        []string    `json:"smart_money_labels"`
-	Balance                 ExactNumber `json:"balance"`
-	ValueUSD                ExactNumber `json:"value_usd"`
+	Date             string      `json:"date"`
+	Chain            string      `json:"chain"`
+	TokenAddress     string      `json:"token_address"`
+	TokenSymbol      string      `json:"token_symbol"`
+	TokenSectors     []string    `json:"token_sectors"`
+	SmartMoneyLabels []string    `json:"smart_money_labels"`
+	Balance          ExactNumber `json:"balance"`
+	ValueUSD         ExactNumber `json:"value_usd"`
+	// Balance24HPercentChange is the change in token amount held since the previous day, as a fraction;
+	// 1 when Smart Money held none (under 0.0001 tokens) the day before. Before 2026-10-30 it measured USD value.
 	Balance24HPercentChange ExactNumber `json:"balance_24h_percent_change"`
 	HoldersCount            int         `json:"holders_count"`
 	ShareOfHoldingsPercent  ExactNumber `json:"share_of_holdings_percent"`
