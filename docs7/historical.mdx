@@ -1,0 +1,35 @@
+---
+title: "Historical data"
+description: "Point-in-time data and safe research workflows"
+---
+
+Use Historical for point-in-time backtesting endpoints. Ten graduated routes are stable v1. Historical token screener, historical token OHLCV and historical Smart Money perps flows remain beta. See [SDK reference](/reference#historical) for the real paths; do not construct alternate v1 or beta URLs by guessing.
+
+## Smart Money balances on an as-of date
+
+```go
+resp, err := client.Historical.HistoricalSmartMoneyTokenBalances(ctx, &nansen.SmartMoneyHistoricalTokenBalancesRequest{
+    AsOfDate: "2026-08-01",
+    Chains: []nansen.Chain{nansen.ChainEthereum},
+    Filters: &nansen.SmartMoneyHistoricalTokenBalancesFilters{
+        SMFilter: []nansen.HistoricalSmartMoneyFilterType{nansen.HistoricalLabelFund},
+    },
+    Pagination: &nansen.PaginationRequest{Page: nansen.IntPtr(1), PerPage: nansen.IntPtr(20)},
+})
+if err != nil {
+    log.Fatal(err)
+}
+fmt.Println(len(resp.Data))
+```
+
+Historical Fund labels remain valid even though the current holdings cohort excludes them. Historical data is not automatically equivalent to an archived live query: label membership and source correction policy can differ.
+
+## Research checklist
+
+- Preserve provider, endpoint, chain, as-of date, received time, parameters and SDK version.
+- Treat absent and null economic values as unknown, not zero.
+- Keep provider warnings, truncated data and coverage gaps visible.
+- Keep actual trade data, modeled or aggregate metrics and snapshot state separate.
+- Avoid looking into future data when constructing signals.
+
+[Historical migration guide](https://docs.nansen.ai/api/backtesting-data/historical-v1-migration).

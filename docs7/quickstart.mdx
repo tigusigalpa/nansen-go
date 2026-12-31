@@ -1,0 +1,65 @@
+---
+title: "Quickstart"
+description: "Install the module and make a first token screener request"
+---
+
+## Install
+
+```sh
+go mod init example.com/my-nansen-app
+go get github.com/tigusigalpa/nansen-go@v1.3.0
+```
+
+Set `NANSEN_API_KEY` to your own Nansen API key using an environment variable or your secret manager. Do not commit credentials or paste them into examples. Live analytics requests may consume API credits.
+
+## First request
+
+```go
+package main
+
+import (
+    "context"
+    "fmt"
+    "log"
+    "os"
+    "time"
+
+    "github.com/tigusigalpa/nansen-go"
+)
+
+func main() {
+    client, err := nansen.New(os.Getenv("NANSEN_API_KEY"),
+        nansen.WithTimeout(30*time.Second),
+        nansen.WithRetry(3, 500*time.Millisecond, 5*time.Second),
+    )
+    if err != nil {
+        log.Fatal(err)
+    }
+
+    ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+    defer cancel()
+
+    tf := nansen.Timeframe24H
+    resp, err := client.TokenGodMode.TokenScreener(ctx, &nansen.TokenScreenerRequest{
+        Chains: []nansen.Chain{nansen.ChainEthereum, nansen.ChainSolana},
+        Timeframe: &tf,
+        Pagination: &nansen.PaginationRequest{
+            Page:    nansen.IntPtr(1),
+            PerPage: nansen.IntPtr(20),
+        },
+    })
+    if err != nil {
+        log.Fatal(err)
+    }
+
+    for _, t := range resp.Data {
+        fmt.Printf("%s on %s\n", t.TokenSymbol, t.Chain)
+    }
+}
+```
+
+Create or manage API keys in your [Nansen account](https://nansen.ai/).
+
+Save the program as `main.go`, then run `go run .` in your Go module.
+
+If you only need to verify your account and credit balance, use the [Account guide](/account-funds). [Troubleshooting](/errors) explains how to distinguish invalid requests, rate limits and credit exhaustion.

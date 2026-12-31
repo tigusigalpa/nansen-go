@@ -1,0 +1,23 @@
+---
+title: "Project Financials"
+description: "Beta protocol-level project data and aggregate metrics"
+---
+
+The ProjectFinancials service has four beta methods: Projects, Timeseries, Ranking and Summary. These methods return protocol-level aggregates, not exchange tick or order-book data. Store provider attribution and distinguish partial periods from complete observations.
+
+## Discover projects
+
+```go
+resp, err := client.ProjectFinancials.Projects(ctx, &nansen.ProjectFinancialsProjectsRequest{
+    Search: nansen.StringPtr("Ethereum"),
+    Pagination: &nansen.PaginationRequest{Page: nansen.IntPtr(1), PerPage: nansen.IntPtr(10)},
+})
+if err != nil {
+    log.Fatal(err)
+}
+fmt.Println(len(resp.Data))
+```
+
+Find the provider's project IDs first; do not assume they equal token symbols. The timeseries response includes metric maps with exact numbers. Null means missing data, not zero. Retain the provider's attribution object, where provided.
+
+See [ProjectFinancials reference](/reference#projectfinancials) and the [upstream Project Financials guide](https://docs.nansen.ai/api/project-financials).

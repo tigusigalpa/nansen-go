@@ -1,0 +1,43 @@
+---
+title: "Smart Money"
+description: "Live wallet cohorts, DEX trades, PnL and daily holdings"
+---
+
+The SmartMoney service contains Netflow, Holdings, HistoricalHoldings, DEXTrades, PerpTrades and PnLLeaderboard. See the [complete method reference](/reference#smartmoney) for request and response types.
+
+## Live holdings
+
+```go
+resp, err := client.SmartMoney.Holdings(ctx, &nansen.SmartMoneyHoldingsRequest{
+    Chains: []nansen.Chain{nansen.ChainEthereum, nansen.ChainSolana},
+})
+if err != nil {
+    log.Fatal(err)
+}
+fmt.Println(len(resp.Data))
+```
+
+Live holdings use the provider's current Smart Money cohort. Since September 9, 2026, Funds no longer belong to that cohort. Remove Fund in either current holdings label filter; use [Fund Holdings](/account-funds) for the separate current fund cohort.
+
+## Daily historical holdings
+
+`HistoricalHoldings` is a v1 daily-snapshot endpoint. It is distinct from the `as_of_date` backtesting
+endpoint. Its economic fields use `ExactNumber`, preserving the provider's numeric JSON lexeme; check `Present` and
+`Null` before reading `Lexeme` when absent, `null`, and zero must remain distinct.
+
+```go
+resp, err := client.SmartMoney.HistoricalHoldings(ctx, &nansen.SmartMoneyHistoricalHoldingsRequest{
+    DateRange: nansen.DateOnlyRange{From: "2026-09-01", To: "2026-09-30"},
+    Chains:    []nansen.SmartMoneyHistoricalHoldingsChain{nansen.HistoricalHoldingsChainEthereum},
+})
+if err != nil {
+    log.Fatal(err)
+}
+for _, holding := range resp.Data {
+    fmt.Printf("%s %s: %s\n", holding.Date, holding.TokenSymbol, holding.ValueUSD.Lexeme)
+}
+```
+
+This daily endpoint differs from the as-of-date HistoricalSmartMoneyTokenBalances endpoint. Historical daily change measures the fraction of token quantity change, not the change in dollar wealth. Preserve the cohort and snapshot date before comparing historical observations.
+
+For a detailed example of ranking Smart Money wallets, use the [PnL leaderboard guide](/pnl-leaderboard).

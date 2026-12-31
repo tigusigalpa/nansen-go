@@ -1,0 +1,58 @@
+---
+title: "Token analytics"
+description: "Token screener, transfers, holders, flows and OHLCV"
+---
+
+The TokenGodMode service covers screening and token-level onchain analytics. See [SDK reference](/reference#tokengodmode) for every method.
+
+## Token screener
+
+```go
+tf := nansen.Timeframe24H
+resp, err := client.TokenGodMode.TokenScreener(ctx, &nansen.TokenScreenerRequest{
+    Chains: []nansen.Chain{nansen.ChainEthereum, nansen.ChainSolana},
+    Timeframe: &tf,
+    Filters: &nansen.TokenScreenerFilters{
+        IncludeNativeTokens: nansen.BoolPtr(true),
+        IncludeStablecoins: nansen.BoolPtr(false),
+    },
+})
+if err != nil {
+    log.Fatal(err)
+}
+fmt.Println(len(resp.Data))
+```
+
+Prefer timeframe rather than deprecated date. Use trader_type in new callers instead of only_smart_money.
+
+## OHLCV
+
+```go
+bars, err := client.TokenGodMode.TokenOHLCV(ctx, &nansen.TokenOHLCVRequest{
+    Chain: nansen.ChainSolana,
+    TokenAddress: nansen.StringPtr("YOUR_TOKEN_MINT"),
+    Date: &nansen.DateRange{From: "2026-12-01T00:00:00Z", To: "2026-12-02T00:00:00Z"},
+    Timeframe: nansen.ResolutionEnum1h,
+})
+if err != nil {
+    log.Fatal(err)
+}
+if bars.Single != nil {
+    fmt.Println(len(bars.Single.Data), bars.Single.Truncated)
+}
+```
+
+Pass `TokenAddresses` instead for a batch; inspect `bars.Batch.Errors` and
+the provider truncation flags before using the response as complete history.
+For Hyperliquid, `client.TokenGodMode.PerpPositions`, `PerpTrades` and
+`PerpPnLLeaderboard` accept native and documented HIP-3 instrument symbols;
+the analytics do not describe Bybit or any other exchange.
+
+New analytics response models use `ExactNumber` for JSON decimal values.
+Check `Present` and `Null` before using `Lexeme`. Decimal strings documented
+by upstream remain strings. Numeric request filters in the new models use
+`ExactNumericRangeFilter` to avoid a float64 conversion.
+
+## Flows and trades
+
+WhoBoughtSold separates bought, sold, total and net volumes. Total traded USD volume is not net USD volume. Token flows expose exact signed quantities in the new amount fields; legacy count-named quantities are not transaction counts. Inspect bucket end and completion status. Treat current in-progress buckets and incomplete batch responses as incomplete. The SDK does not make point-in-time guarantees for live data.

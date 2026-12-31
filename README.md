@@ -16,6 +16,8 @@ dependencies, no surprises — just the standard library and an API that feels l
 
 **Package:** [pkg.go.dev/github.com/tigusigalpa/nansen-go](https://pkg.go.dev/github.com/tigusigalpa/nansen-go)
 
+**Documentation:** [Docs7 documentation source](docs7) (guides and complete SDK method reference).
+
 > 📖 **[Full documentation available on Wiki](https://github.com/tigusigalpa/nansen-go/wiki)**
 
 ## Why you might like it
