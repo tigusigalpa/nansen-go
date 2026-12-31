@@ -18,10 +18,11 @@ type SmartMoneyHistoricalHoldingsChain string
 // HistoricalHoldingsChainArc through HistoricalHoldingsChainSolana are supported by historical holdings.
 const (
 	// Deprecated: Nansen retires the Arc chain on 2027-02-01; requests that name it are then rejected.
-	HistoricalHoldingsChainArc       SmartMoneyHistoricalHoldingsChain = "arc"
-	HistoricalHoldingsChainBase      SmartMoneyHistoricalHoldingsChain = "base"
-	HistoricalHoldingsChainBNB       SmartMoneyHistoricalHoldingsChain = "bnb"
-	HistoricalHoldingsChainEthereum  SmartMoneyHistoricalHoldingsChain = "ethereum"
+	HistoricalHoldingsChainArc      SmartMoneyHistoricalHoldingsChain = "arc"
+	HistoricalHoldingsChainBase     SmartMoneyHistoricalHoldingsChain = "base"
+	HistoricalHoldingsChainBNB      SmartMoneyHistoricalHoldingsChain = "bnb"
+	HistoricalHoldingsChainEthereum SmartMoneyHistoricalHoldingsChain = "ethereum"
+	// Deprecated: Nansen retires Monad on 2027-02-01.
 	HistoricalHoldingsChainMonad     SmartMoneyHistoricalHoldingsChain = "monad"
 	HistoricalHoldingsChainRobinhood SmartMoneyHistoricalHoldingsChain = "robinhood"
 	HistoricalHoldingsChainSolana    SmartMoneyHistoricalHoldingsChain = "solana"
@@ -267,6 +268,11 @@ type SmartMoneyHoldingsResponse struct {
 
 // Holdings returns aggregated token balances held by smart money.
 func (s *SmartMoneyService) Holdings(ctx context.Context, req *SmartMoneyHoldingsRequest) (*SmartMoneyHoldingsResponse, error) {
+	if req != nil && req.Filters != nil {
+		if err := validateCurrentHoldingsLabels(req.Filters.IncludeSmartMoneyLabels, req.Filters.ExcludeSmartMoneyLabels); err != nil {
+			return nil, err
+		}
+	}
 	resp := &SmartMoneyHoldingsResponse{}
 	if err := s.client.doRequest(ctx, "POST", "/api/v1/smart-money/holdings", req, resp); err != nil {
 		return nil, err
@@ -365,4 +371,17 @@ func (s *SmartMoneyService) DEXTrades(ctx context.Context, req *SmartMoneyDexTra
 		return nil, err
 	}
 	return resp, nil
+}
+
+// The current holdings endpoint rejects Fund even in a mixed include/exclude list.
+// Other endpoints, especially historical holdings, have different label semantics.
+func validateCurrentHoldingsLabels(include, exclude []SmartMoneyLabel) error {
+	for _, labels := range [][]SmartMoneyLabel{include, exclude} {
+		for _, label := range labels {
+			if label == LabelFund {
+				return fmt.Errorf("%w: Fund is not supported by current Smart Money Holdings; use Fund Holdings (/api/v1beta1/funds/holdings)", ErrValidation)
+			}
+		}
+	}
+	return nil
 }

@@ -94,6 +94,11 @@ type SmartMoneyHoldingsExactRequest struct {
 
 // HoldingsExact executes a current holdings request with exact numeric filters.
 func (s *SmartMoneyService) HoldingsExact(ctx context.Context, req *SmartMoneyHoldingsExactRequest) (*SmartMoneyHoldingsResponse, error) {
+	if req != nil && req.Filters != nil {
+		if err := validateCurrentHoldingsLabels(req.Filters.IncludeSmartMoneyLabels, req.Filters.ExcludeSmartMoneyLabels); err != nil {
+			return nil, err
+		}
+	}
 	resp := &SmartMoneyHoldingsResponse{}
 	if err := s.client.doRequest(ctx, "POST", "/api/v1/smart-money/holdings", req, resp); err != nil {
 		return nil, err

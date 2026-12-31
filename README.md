@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/tigusigalpa/nansen-go/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/tigusigalpa/nansen-go/actions/workflows/ci.yml)
 [![Tests](https://github.com/tigusigalpa/nansen-go/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/tigusigalpa/nansen-go/actions/workflows/test.yml)
-[![Go Version](https://img.shields.io/badge/Go-1.21+-00ADD8?style=flat-square&logo=go)](https://golang.org/)
+[![Go Version](https://img.shields.io/badge/Go-1.22+-00ADD8?style=flat-square&logo=go)](https://golang.org/)
 [![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
 [![CodeQL](https://github.com/tigusigalpa/nansen-go/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/tigusigalpa/nansen-go/actions/workflows/codeql.yml)
 [![Codecov](https://codecov.io/gh/tigusigalpa/nansen-go/graph/badge.svg)](https://codecov.io/gh/tigusigalpa/nansen-go)
@@ -29,8 +29,8 @@ dependencies, no surprises — just the standard library and an API that feels l
 - **Safe to share.** Create one client and hand it to as many goroutines as you like. No locks, no fuss.
 - **Typed on purpose.** Chains, sort fields, trader types, and labels are real constants. Optional request fields are
   pointers, so a stray `false` or `0` never sneaks into your JSON.
-- **Errors you can actually inspect.** Failures come back as an `*APIError` with the status code, message, raw body, and
-  rate-limit headers — and they play nicely with `errors.Is`.
+- **Errors you can actually inspect.** HTTP failures come back as an `*APIError` with the status code, structured Nansen error code, request ID, raw body, and
+  response headers — and they play nicely with `errors.Is`.
 - **Retries when you want them.** Opt in with `WithRetry` and the client backs off exponentially on 429s, honoring
   `Retry-After`, `RateLimit-Reset`, and `X-RateLimit-Reset` along the way.
 
@@ -112,15 +112,112 @@ client, err := nansen.New(apiKey,
 
 The API surface is split into services that hang off the client:
 
-- `client.SmartMoney` — netflows, current and historical holdings, and DEX trades.
-- `client.TokenGodMode` — the token screener, flow intelligence, and who-bought-sold.
-- `client.Profiler` — current balances, labels (including premium labels), and DEX trade history for an address.
+- `client.SmartMoney` — netflows, current and historical holdings, DEX trades, perpetual trades and PnL leaderboard.
+- `client.TokenGodMode` — token screener, flow intelligence, flows, who-bought-sold, OHLCV, holders, transfers and Hyperliquid analytics.
+- `client.Profiler` — current balances, labels (including premium labels), DEX trades, transactions, transaction lookup and Hyperliquid wallet analytics.
 - `client.Portfolio` — DeFi holdings.
-- `client.Historical` — the point-in-time backtesting endpoints (stable under `/api/v1/` since 2026-10-15).
+- `client.Historical` — point-in-time backtesting data (ten stable v1 routes and three still-beta routes).
+- `client.Account` — account plan and remaining API credits.
+- `client.Funds` — current Fund holdings, separate from Smart Money.
+- `client.Perps` — Hyperliquid perpetual screener and address leaderboard.
+- `client.ProjectFinancials` — beta project timeseries, project list, ranking and summary.
+
+The client is read-only. It does not expose order placement, signing or bridge execution.
+
+### Account credits and response headers
+
+Track credits and lifecycle warnings per HTTP attempt, without shared client-global state:
+
+```go
+ctx := nansen.WithResponseObserver(context.Background(), func(meta nansen.ResponseMetadata) {
+    fmt.Printf("%s: %d credits remaining=%s request=%s sunset=%s\n",
+        meta.Path, meta.StatusCode, meta.CreditsRemaining.Lexeme, meta.RequestID, meta.Sunset)
+})
+account, err := client.Account.Get(ctx)
+if err != nil {
+    log.Fatal(err)
+}
+fmt.Println(account.Plan, account.CreditsRemaining.Lexeme)
+```
+
+The account response body and header are separate observations. Prefer the
+`X-Nansen-Credits-Remaining` metadata value when full microcredit precision is required.
+A missing credit header is not a zero balance. Observers are called synchronously
+for each received response, including retries; callbacks shared across requests must be concurrency-safe.
+
+### Fund Holdings
+
+Fund wallets are no longer part of the current Smart Money holdings cohort.
+Use the separate beta route; it has its own all-chain denominator and does not
+provide historical snapshots.
+
+```go
+funds, err := client.Funds.Holdings(ctx, &nansen.FundsHoldingsRequest{
+    Chains: []nansen.Chain{nansen.ChainEthereum, nansen.ChainSolana},
+    Filters: &nansen.FundsHoldingsFilters{IncludeNativeTokens: nansen.BoolPtr(true)},
+    Pagination: &nansen.PaginationRequest{Page: nansen.IntPtr(1), PerPage: nansen.IntPtr(20)},
+})
+if err != nil {
+    log.Fatal(err)
+}
+for _, row := range funds.Data {
+    fmt.Println(row.TokenSymbol, row.ValueUSD.Lexeme, row.HoldersCount)
+}
+```
+
+### OHLCV and Hyperliquid analytics
+
+```go
+bars, err := client.TokenGodMode.TokenOHLCV(ctx, &nansen.TokenOHLCVRequest{
+    Chain: nansen.ChainSolana,
+    TokenAddress: nansen.StringPtr("YOUR_TOKEN_MINT"),
+    Date: &nansen.DateRange{From: "2026-12-01T00:00:00Z", To: "2026-12-02T00:00:00Z"},
+    Timeframe: nansen.ResolutionEnum1h,
+})
+if err != nil {
+    log.Fatal(err)
+}
+if bars.Single != nil {
+    fmt.Println(len(bars.Single.Data), bars.Single.Truncated)
+}
+```
+
+Pass `TokenAddresses` instead for a batch; inspect `bars.Batch.Errors` and
+the provider truncation flags before using the response as complete history.
+For Hyperliquid, `client.TokenGodMode.PerpPositions`, `PerpTrades` and
+`PerpPnLLeaderboard` accept native and documented HIP-3 instrument symbols;
+the analytics do not describe Bybit or any other exchange.
+
+New analytics response models use `ExactNumber` for JSON decimal values.
+Check `Present` and `Null` before using `Lexeme`. Decimal strings documented
+by upstream remain strings. Numeric request filters in the new models use
+`ExactNumericRangeFilter` to avoid a float64 conversion.
+
+### API lifecycle (checked 2026-12-31)
+
+- The November 25, 2026 chain retirements are applied; further retirements
+  are scheduled for February 1, 2027. Explicit retired or unsupported chains
+  return a local validation error, including mixed lists. No chain is silently
+  removed or substituted. `ChainRetirementDate` exposes the documented dates;
+  support still varies by endpoint. Default/all-chain queries may narrow upstream.
+- Current Smart Money Holdings rejects `LabelFund` in either include or exclude
+  filters. Historical Fund labels remain available. Dated Smart Trader labels
+  may be rejected by live filters after January 15, 2027; use `LabelSmartTrader`
+  for current queries, preserving historic label values for point-in-time research.
+- The ten graduated historical methods use `/api/v1/` before January 13, 2027.
+  Historical token screener, token OHLCV and Smart Money perp flows still use
+  their documented beta paths. Fund Holdings and Project Financials are also beta.
+- `TokenScreener` supports `include_native_tokens`; prefer `timeframe` instead
+  of deprecated `date` and `trader_type` instead of `only_smart_money`.
+
+Sources: [chain retirement](https://docs.nansen.ai/api/changelog/29-10-2026-chain-retirement),
+[API migration](https://docs.nansen.ai/api-migration),
+[historical v1 migration](https://docs.nansen.ai/api/backtesting-data/historical-v1-migration),
+[OpenAPI](https://api.nansen.ai/openapi.json).
 
 ## When things go wrong
 
-Every API failure comes back as an `*nansen.APIError`, so you can dig into exactly what happened:
+HTTP error responses come back as an `*nansen.APIError`. Local validation, network and JSON decoding errors are returned separately:
 
 ```go
 resp, err := client.SmartMoney.Netflow(ctx, req)
@@ -128,7 +225,7 @@ if err != nil {
     var apiErr *nansen.APIError
     if errors.As(err, &apiErr) {
         fmt.Println(apiErr.StatusCode)
-        fmt.Println(apiErr.Message)
+        fmt.Println(apiErr.Message, apiErr.Code, apiErr.RequestID)
         fmt.Println(apiErr.RawBody)
         fmt.Println(apiErr.Headers.Get("RateLimit-Remaining"))
         if apiErr.RetryAfter != nil {
@@ -144,7 +241,7 @@ if err != nil {
 If you just want to branch on the kind of failure, reach for `errors.Is` and the built-in sentinels:
 
 ```go
-if errors.Is(err, nansen.ErrRateLimited) { /* ... */ }
+if errors.Is(err, nansen.ErrCreditLimitReached) { /* budget exhausted; don't immediately retry */ } else if errors.Is(err, nansen.ErrRateLimited) { /* rate limited */ }
 if errors.Is(err, nansen.ErrUnauthorized) { /* ... */ }
 if errors.Is(err, nansen.ErrNotFound)      { /* ... */ }
 ```
@@ -153,13 +250,13 @@ if errors.Is(err, nansen.ErrNotFound)      { /* ... */ }
 
 Once you've called `WithRetry`, the client quietly retries a few situations for you:
 
-- **429 Too Many Requests** — it waits according to `Retry-After` or `RateLimit-Reset`/`X-RateLimit-Reset`, and stashes
+- **429 Too Many Requests** — except for the explicit API key credit-cap error, it waits according to `Retry-After` or `RateLimit-Reset`/`X-RateLimit-Reset`, and stashes
   `RateLimit-Remaining`/`X-RateLimit-Remaining` on the returned `APIError` in case you want to peek at your remaining
   quota.
 - **Transient 5xx responses** — the kind that usually clear up on a second try.
 - **Flaky network errors** — unless your context has already been cancelled.
 
-Backoff grows exponentially but never exceeds the max delay you set. One thing worth knowing: your timeout budget (from
+Exponential backoff is capped by your max delay; an explicit provider Retry-After can be longer. One thing worth knowing: your timeout budget (from
 `WithTimeout` or a deadline on the context) covers **all** the attempts together, not each one on its own — so you
 always stay within the bound you asked for.
 
@@ -299,10 +396,35 @@ The exact current-balance and Smart Money schemas are documented by Nansen under
 
 - `POST /api/v1/portfolio/defi-holdings`
 
-### Historical Data (Backtesting)
+### Additional analytics methods
 
-- `POST /api/v1/tgm/historical-token-flow-summary`
-- `POST /api/v1/smart-money/historical-token-balances`
+The following read-only routes are covered by typed methods, with mock contract
+tests for HTTP verb, route, request serialization and response decoding.
+
+| Service | Methods |
+| --- | --- |
+| Account | Get |
+| Funds | Holdings (beta) |
+| SmartMoney | PerpTrades, PnLLeaderboard |
+| Profiler | PerpPositions, PerpTrades, PerpPnLSummary, AddressTransactions, TransactionLookup |
+| TokenGodMode | PerpPositions, PerpTrades, PerpPnLLeaderboard, TokenOHLCV, Transfers, Holders, Flows |
+| Perps | Screener, Leaderboard |
+| ProjectFinancials | Timeseries, Projects, Ranking, Summary (beta) |
+| Historical | HistoricalTransactionLookup, HistoricalTokenDEXTrades, HistoricalTokenWhoBoughtSold, HistoricalTokenPnLLeaderboard, HistoricalTokenTopHolders, HistoricalTokenQuantScores, HistoricalAddressTokenBalances, HistoricalAddressTransactions |
+| Historical (beta) | HistoricalTokenOHLCV, HistoricalTokenPerpsFlows, HistoricalTokenScreener |
+
+Existing `HistoricalTokenFlowSummary` and `HistoricalSmartMoneyTokenBalances`
+remain unchanged on the stable paths.
+
+The additive analytics models are generated from the official OpenAPI schema
+(downloaded 2026-12-31, SHA-256 `645d8f90701cf3487b181d5de525743f4a4db190cc42a0e0322230f4e7298943`).
+To regenerate intentionally, download the spec, review the diff and run:
+
+```sh
+python3 scripts/generate_analytics.py openapi.json
+gofmt -w analytics_*.go
+go test ./...
+```
 
 ## Testing
 

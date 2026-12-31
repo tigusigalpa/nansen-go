@@ -11,28 +11,41 @@ type ProfilerLabelsChain string
 
 // ProfilerLabelsChainAll through ProfilerLabelsChainTron are supported by address labels.
 const (
-	ProfilerLabelsChainAll      ProfilerLabelsChain = "all"
+	ProfilerLabelsChainAll ProfilerLabelsChain = "all"
+	// Deprecated: Nansen retires this chain on 2027-02-01.
 	ProfilerLabelsChainArbitrum ProfilerLabelsChain = "arbitrum"
 	// Deprecated: Nansen retires the Arc chain on 2027-02-01; requests that name it are then rejected.
-	ProfilerLabelsChainArc         ProfilerLabelsChain = "arc"
-	ProfilerLabelsChainAvalanche   ProfilerLabelsChain = "avalanche"
-	ProfilerLabelsChainBase        ProfilerLabelsChain = "base"
-	ProfilerLabelsChainBNB         ProfilerLabelsChain = "bnb"
-	ProfilerLabelsChainEthereum    ProfilerLabelsChain = "ethereum"
+	ProfilerLabelsChainArc ProfilerLabelsChain = "arc"
+	// Deprecated: Nansen retires this chain on 2027-02-01.
+	ProfilerLabelsChainAvalanche ProfilerLabelsChain = "avalanche"
+	ProfilerLabelsChainBase      ProfilerLabelsChain = "base"
+	ProfilerLabelsChainBNB       ProfilerLabelsChain = "bnb"
+	ProfilerLabelsChainEthereum  ProfilerLabelsChain = "ethereum"
+	// Deprecated: Nansen retires this chain on 2027-02-01.
 	ProfilerLabelsChainHyperEVM    ProfilerLabelsChain = "hyperevm"
 	ProfilerLabelsChainHyperliquid ProfilerLabelsChain = "hyperliquid"
-	ProfilerLabelsChainIotaEVM     ProfilerLabelsChain = "iotaevm"
-	ProfilerLabelsChainLinea       ProfilerLabelsChain = "linea"
-	ProfilerLabelsChainMantle      ProfilerLabelsChain = "mantle"
-	ProfilerLabelsChainMonad       ProfilerLabelsChain = "monad"
-	ProfilerLabelsChainOptimism    ProfilerLabelsChain = "optimism"
-	ProfilerLabelsChainPlasma      ProfilerLabelsChain = "plasma"
-	ProfilerLabelsChainPolygon     ProfilerLabelsChain = "polygon"
-	ProfilerLabelsChainRobinhood   ProfilerLabelsChain = "robinhood"
-	ProfilerLabelsChainSei         ProfilerLabelsChain = "sei"
-	ProfilerLabelsChainSolana      ProfilerLabelsChain = "solana"
-	ProfilerLabelsChainSonic       ProfilerLabelsChain = "sonic"
-	ProfilerLabelsChainTron        ProfilerLabelsChain = "tron"
+	// Deprecated: Nansen retires this chain on 2027-02-01.
+	ProfilerLabelsChainIotaEVM ProfilerLabelsChain = "iotaevm"
+	// Deprecated: Nansen retires this chain on 2027-02-01.
+	ProfilerLabelsChainLinea ProfilerLabelsChain = "linea"
+	// Deprecated: Nansen retires this chain on 2027-02-01.
+	ProfilerLabelsChainMantle ProfilerLabelsChain = "mantle"
+	// Deprecated: Nansen retires this chain on 2027-02-01.
+	ProfilerLabelsChainMonad ProfilerLabelsChain = "monad"
+	// Deprecated: Nansen retires this chain on 2027-02-01.
+	ProfilerLabelsChainOptimism ProfilerLabelsChain = "optimism"
+	// Deprecated: Nansen retired this chain on 2026-11-25.
+	ProfilerLabelsChainPlasma ProfilerLabelsChain = "plasma"
+	// Deprecated: Nansen retires this chain on 2027-02-01.
+	ProfilerLabelsChainPolygon   ProfilerLabelsChain = "polygon"
+	ProfilerLabelsChainRobinhood ProfilerLabelsChain = "robinhood"
+	// Deprecated: Nansen retires this chain on 2027-02-01.
+	ProfilerLabelsChainSei    ProfilerLabelsChain = "sei"
+	ProfilerLabelsChainSolana ProfilerLabelsChain = "solana"
+	// Deprecated: Nansen retired this chain on 2026-11-25.
+	ProfilerLabelsChainSonic ProfilerLabelsChain = "sonic"
+	// Deprecated: Nansen retires this chain on 2027-02-01.
+	ProfilerLabelsChainTron ProfilerLabelsChain = "tron"
 )
 
 // ProfilerAddressLabelsRequest specifies a non-premium address-label query.
@@ -60,6 +73,7 @@ type ProfilerAddressLabel struct {
 type ProfilerAddressLabelsResponse struct {
 	Data       []ProfilerAddressLabel     `json:"data"`
 	Pagination PaginationInfo             `json:"pagination"`
+	Hint       *string                    `json:"hint,omitempty"`
 	Raw        json.RawMessage            `json:"-"`
 	Unknown    map[string]json.RawMessage `json:"-"`
 }
@@ -73,9 +87,9 @@ func isProfilerLabelsChain(chain ProfilerLabelsChain) bool {
 		ProfilerLabelsChainAvalanche, ProfilerLabelsChainBase, ProfilerLabelsChainBNB,
 		ProfilerLabelsChainEthereum, ProfilerLabelsChainHyperEVM, ProfilerLabelsChainHyperliquid,
 		ProfilerLabelsChainIotaEVM, ProfilerLabelsChainLinea, ProfilerLabelsChainMantle,
-		ProfilerLabelsChainMonad, ProfilerLabelsChainOptimism, ProfilerLabelsChainPlasma,
+		ProfilerLabelsChainMonad, ProfilerLabelsChainOptimism,
 		ProfilerLabelsChainPolygon, ProfilerLabelsChainRobinhood, ProfilerLabelsChainSei,
-		ProfilerLabelsChainSolana, ProfilerLabelsChainSonic, ProfilerLabelsChainTron:
+		ProfilerLabelsChainSolana, ProfilerLabelsChainTron:
 		return true
 	}
 	return false
@@ -96,6 +110,7 @@ func (r *ProfilerAddressLabelsResponse) UnmarshalJSON(data []byte) error {
 	type response struct {
 		Data       []ProfilerAddressLabel `json:"data"`
 		Pagination PaginationInfo         `json:"pagination"`
+		Hint       *string                `json:"hint,omitempty"`
 	}
 	var decoded response
 	if err := json.Unmarshal(data, &decoded); err != nil {
@@ -107,7 +122,7 @@ func (r *ProfilerAddressLabelsResponse) UnmarshalJSON(data []byte) error {
 	}
 	delete(fields, "data")
 	delete(fields, "pagination")
-	r.Data, r.Pagination, r.Raw, r.Unknown = decoded.Data, decoded.Pagination, append(r.Raw[:0], data...), fields
+	r.Data, r.Pagination, r.Hint, r.Raw, r.Unknown = decoded.Data, decoded.Pagination, decoded.Hint, append(r.Raw[:0], data...), fields
 	return nil
 }
 
