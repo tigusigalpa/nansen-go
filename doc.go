@@ -16,5 +16,6 @@
 //	)
 //
 // Endpoints are grouped into services exposed as fields on Client:
-// SmartMoney, TokenGodMode, Profiler, Portfolio, and Historical.
+// SmartMoney, TokenGodMode, Profiler, Portfolio, Historical, Account, Funds,
+// Perps, and ProjectFinancials.
 package nansen

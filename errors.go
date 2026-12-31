@@ -8,31 +8,36 @@ import (
 	"io"
 	"net/http"
 	"strconv"
-	"strings"
 	"time"
 )
 
 // ErrNotFound through ErrInternal identify standard Nansen API error categories.
 var (
-	ErrNotFound        = errors.New("nansen: resource not found")
-	ErrUnauthorized    = errors.New("nansen: unauthorized")
-	ErrRateLimited     = errors.New("nansen: rate limited")
-	ErrBadRequest      = errors.New("nansen: bad request")
-	ErrPaymentRequired = errors.New("nansen: payment required")
-	ErrForbidden       = errors.New("nansen: forbidden")
-	ErrValidation      = errors.New("nansen: validation error")
-	ErrInternal        = errors.New("nansen: internal server error")
+	ErrNotFound           = errors.New("nansen: resource not found")
+	ErrUnauthorized       = errors.New("nansen: unauthorized")
+	ErrRateLimited        = errors.New("nansen: rate limited")
+	ErrCreditLimitReached = errors.New("nansen: API key credit limit reached")
+	ErrBadRequest         = errors.New("nansen: bad request")
+	ErrPaymentRequired    = errors.New("nansen: payment required")
+	ErrForbidden          = errors.New("nansen: forbidden")
+	ErrValidation         = errors.New("nansen: validation error")
+	ErrInternal           = errors.New("nansen: internal server error")
 )
 
 // APIError describes an unsuccessful response returned by the Nansen API.
 type APIError struct {
 	StatusCode int
 	Message    string
+	Code       string
+	RequestID  string
+	Param      string
+	DocURL     string
+	Details    json.RawMessage
 	RawBody    []byte
 	Headers    http.Header
 
-	// RetryAfter is populated when the response included a Retry-After
-	// header, expressing how long the caller should wait before retrying.
+	// RetryAfter comes from the Retry-After header or structured retry_after
+	// body field, expressing how long the caller should wait before retrying.
 	RetryAfter *time.Duration
 
 	// RateLimitRemaining reflects the RateLimit-Remaining or
@@ -55,6 +60,8 @@ func (e *APIError) Is(target error) bool {
 		return e.StatusCode == http.StatusNotFound
 	case ErrUnauthorized:
 		return e.StatusCode == http.StatusUnauthorized
+	case ErrCreditLimitReached:
+		return e.Code == "api_key_credit_limit_reached"
 	case ErrRateLimited:
 		return e.StatusCode == http.StatusTooManyRequests
 	case ErrBadRequest:
@@ -79,34 +86,47 @@ func newAPIError(resp *http.Response) *APIError {
 	raw = bytes.TrimSpace(raw)
 
 	errBody := struct {
-		Detail json.RawMessage `json:"detail"`
+		Detail     json.RawMessage `json:"detail"`
+		Message    string          `json:"message"`
+		Code       string          `json:"code"`
+		RequestID  string          `json:"request_id"`
+		Param      string          `json:"param"`
+		DocURL     string          `json:"doc_url"`
+		Details    json.RawMessage `json:"details"`
+		RetryAfter *int64          `json:"retry_after"`
 	}{}
-	message := ""
-	if len(raw) > 0 {
-		if decodeErr := json.Unmarshal(raw, &errBody); decodeErr == nil && len(errBody.Detail) > 0 {
-			if errBody.Detail[0] == '"' {
-				message = strings.Trim(string(errBody.Detail), `"`)
-			} else {
-				message = string(raw)
-			}
-		} else {
+	// Parse legacy detail and the structured error envelope. Preserve raw body
+	// for unknown future codes or fields.
+	_ = json.Unmarshal(raw, &errBody)
+	message := errBody.Message
+	if message == "" && len(errBody.Detail) > 0 {
+		if err := json.Unmarshal(errBody.Detail, &message); err != nil {
 			message = string(raw)
 		}
+	}
+	if message == "" && len(raw) > 0 {
+		message = string(raw)
 	}
 	if message == "" {
 		message = http.StatusText(resp.StatusCode)
 	}
-
-	apiErr := &APIError{
-		StatusCode: resp.StatusCode,
-		Message:    message,
-		RawBody:    raw,
-		Headers:    resp.Header.Clone(),
+	requestID := errBody.RequestID
+	if requestID == "" {
+		requestID = resp.Header.Get("X-Request-Id")
 	}
-
+	apiErr := &APIError{
+		StatusCode: resp.StatusCode, Message: message, RawBody: raw,
+		Headers: resp.Header.Clone(),
+		Code:    errBody.Code, RequestID: requestID, Param: errBody.Param,
+		DocURL: errBody.DocURL, Details: errBody.Details,
+	}
 	if d, ok := parseRetryAfterHeader(resp); ok {
 		apiErr.RetryAfter = &d
+	} else if errBody.RetryAfter != nil && *errBody.RetryAfter >= 0 && *errBody.RetryAfter <= int64((1<<63-1)/time.Second) {
+		d := time.Duration(*errBody.RetryAfter) * time.Second
+		apiErr.RetryAfter = &d
 	}
+
 	if n, ok := parseRateLimitRemaining(resp); ok {
 		apiErr.RateLimitRemaining = &n
 	}
@@ -121,7 +141,7 @@ func parseRetryAfterHeader(resp *http.Response) (time.Duration, bool) {
 	if v == "" {
 		return 0, false
 	}
-	if secs, err := strconv.Atoi(v); err == nil && secs >= 0 {
+	if secs, err := strconv.ParseInt(v, 10, 64); err == nil && secs >= 0 && secs <= int64((1<<63-1)/time.Second) {
 		return time.Duration(secs) * time.Second, true
 	}
 	if t, err := http.ParseTime(v); err == nil {

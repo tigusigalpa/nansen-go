@@ -1,6 +1,10 @@
 package nansen
 
-import "context"
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+)
 
 // TokenGodModeService provides access to Token God Mode and Screener endpoints.
 type TokenGodModeService struct {
@@ -51,8 +55,9 @@ const (
 
 // TokenScreenerFilters limits token-screener results.
 type TokenScreenerFilters struct {
-	TokenAddress            interface{}         `json:"token_address,omitempty"`
-	TokenSymbol             interface{}         `json:"token_symbol,omitempty"`
+	TokenAddress interface{} `json:"token_address,omitempty"`
+	TokenSymbol  interface{} `json:"token_symbol,omitempty"`
+	// Deprecated: Use TraderType (TraderSmartMoney).
 	OnlySmartMoney          *bool               `json:"only_smart_money,omitempty"`
 	TraderType              *TraderType         `json:"trader_type,omitempty"`
 	Sectors                 []string            `json:"sectors,omitempty"`
@@ -76,18 +81,20 @@ type TokenScreenerFilters struct {
 	InflowFDVRatio          *NumericRangeFilter `json:"inflow_fdv_ratio,omitempty"`
 	OutflowFDVRatio         *NumericRangeFilter `json:"outflow_fdv_ratio,omitempty"`
 	IncludeStablecoins      *bool               `json:"include_stablecoins,omitempty"`
+	IncludeNativeTokens     *bool               `json:"include_native_tokens,omitempty"`
 	IncludeSmartMoneyLabels []SmartMoneyLabel   `json:"include_smart_money_labels,omitempty"`
 	ExcludeSmartMoneyLabels []SmartMoneyLabel   `json:"exclude_smart_money_labels,omitempty"`
 }
 
 // TokenScreenerRequest specifies a token-screener query.
 type TokenScreenerRequest struct {
-	Chains     []Chain                 `json:"chains"`
-	Timeframe  *TokenScreenerTimeframe `json:"timeframe,omitempty"`
-	Date       *DateRange              `json:"date,omitempty"`
-	Pagination *PaginationRequest      `json:"pagination,omitempty"`
-	Filters    *TokenScreenerFilters   `json:"filters,omitempty"`
-	OrderBy    []SortOrder             `json:"order_by,omitempty"`
+	Chains    []Chain                 `json:"chains"`
+	Timeframe *TokenScreenerTimeframe `json:"timeframe,omitempty"`
+	// Deprecated: Use Timeframe. Date and Timeframe cannot be combined.
+	Date       *DateRange            `json:"date,omitempty"`
+	Pagination *PaginationRequest    `json:"pagination,omitempty"`
+	Filters    *TokenScreenerFilters `json:"filters,omitempty"`
+	OrderBy    []SortOrder           `json:"order_by,omitempty"`
 }
 
 // TokenScreenerResult contains metrics for a screened token.
@@ -125,6 +132,24 @@ type TokenScreenerResponse struct {
 
 // TokenScreener discovers and screens tokens across multiple blockchains.
 func (s *TokenGodModeService) TokenScreener(ctx context.Context, req *TokenScreenerRequest) (*TokenScreenerResponse, error) {
+	if req != nil {
+		if req.Date != nil && req.Timeframe != nil {
+			return nil, fmt.Errorf("%w: provide either date or timeframe, not both", ErrValidation)
+		}
+		// Normalize only the deprecated boolean, retaining documented precedence and
+		// never mutating a caller-owned request or filter.
+		if req.Filters != nil && req.Filters.OnlySmartMoney != nil {
+			cp := *req
+			filters := *req.Filters
+			if filters.TraderType == nil && *filters.OnlySmartMoney {
+				trader := TraderSmartMoney
+				filters.TraderType = &trader
+			}
+			filters.OnlySmartMoney = nil
+			cp.Filters = &filters
+			req = &cp
+		}
+	}
 	resp := &TokenScreenerResponse{}
 	if err := s.client.doRequest(ctx, "POST", "/api/v1/token-screener", req, resp); err != nil {
 		return nil, err
@@ -250,7 +275,7 @@ type TGMWhoBoughtSoldRequest struct {
 	Chain        Chain                    `json:"chain"`
 	TokenAddress string                   `json:"token_address"`
 	BuyOrSell    *BuyOrSell               `json:"buy_or_sell,omitempty"`
-	Date         DateRange                `json:"date"`
+	Date         DateRange                `json:"date"` // Zero value uses the API default (last 30 days).
 	Pagination   *PaginationRequest       `json:"pagination,omitempty"`
 	Filters      *TGMWhoBoughtSoldFilters `json:"filters,omitempty"`
 	OrderBy      []SortOrder              `json:"order_by,omitempty"`
@@ -285,4 +310,18 @@ func (s *TokenGodModeService) WhoBoughtSold(ctx context.Context, req *TGMWhoBoug
 		return nil, err
 	}
 	return resp, nil
+}
+
+// MarshalJSON omits a zero DateRange, without changing the existing public field type.
+// A partially populated date is sent unchanged so the API can validate it.
+func (r TGMWhoBoughtSoldRequest) MarshalJSON() ([]byte, error) {
+	type alias TGMWhoBoughtSoldRequest
+	var date *DateRange
+	if r.Date != (DateRange{}) {
+		date = &r.Date
+	}
+	return json.Marshal(struct {
+		alias
+		Date *DateRange `json:"date,omitempty"`
+	}{alias: alias(r), Date: date})
 }

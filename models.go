@@ -12,40 +12,70 @@ func BoolPtr(b bool) *bool { return &b }
 // Float64Ptr returns a pointer to f.
 func Float64Ptr(f float64) *float64 { return &f }
 
-// Chain represents a blockchain network supported across Nansen endpoints.
+// Chain identifies a blockchain network. Support varies by endpoint and date.
 type Chain string
 
-// ChainAll through ChainTron identify blockchain networks supported by Nansen.
+// Chain constants include current and legacy values for source compatibility.
 const (
-	ChainAll         Chain = "all"
-	ChainArbitrum    Chain = "arbitrum"
-	ChainAvalanche   Chain = "avalanche"
-	ChainBase        Chain = "base"
-	ChainBitcoin     Chain = "bitcoin"
-	ChainBNB         Chain = "bnb"
-	ChainCitrea      Chain = "citrea"
-	ChainEthereum    Chain = "ethereum"
+	ChainAll Chain = "all"
+	// Deprecated: Nansen retires Arc on 2027-02-01.
+	ChainArc       Chain = "arc"
+	ChainRobinhood Chain = "robinhood"
+	// Deprecated: Nansen retires Stellar on 2027-02-01.
+	ChainStellar Chain = "stellar"
+	// Deprecated: Nansen retires Metis on 2027-02-01.
+	ChainMetis Chain = "metis"
+	// Deprecated: Nansen retires this chain on 2027-02-01.
+	ChainArbitrum Chain = "arbitrum"
+	// Deprecated: Nansen retires this chain on 2027-02-01.
+	ChainAvalanche Chain = "avalanche"
+	ChainBase      Chain = "base"
+	// Deprecated: Nansen retires this chain on 2027-02-01.
+	ChainBitcoin Chain = "bitcoin"
+	ChainBNB     Chain = "bnb"
+	// Deprecated: Nansen retires this chain on 2027-02-01.
+	ChainCitrea   Chain = "citrea"
+	ChainEthereum Chain = "ethereum"
+	// Deprecated: Nansen retires this chain on 2027-02-01.
 	ChainHyperEVM    Chain = "hyperevm"
 	ChainHyperliquid Chain = "hyperliquid"
-	ChainInjective   Chain = "injective"
-	ChainIotaEVM     Chain = "iotaevm"
-	ChainLinea       Chain = "linea"
-	ChainMantle      Chain = "mantle"
-	ChainMantra      Chain = "mantra"
-	ChainMonad       Chain = "monad"
-	ChainNear        Chain = "near"
-	ChainOptimism    Chain = "optimism"
-	ChainPlasma      Chain = "plasma"
-	ChainPolygon     Chain = "polygon"
-	ChainRonin       Chain = "ronin"
-	ChainScroll      Chain = "scroll"
-	ChainSei         Chain = "sei"
-	ChainSolana      Chain = "solana"
-	ChainSonic       Chain = "sonic"
-	ChainStarknet    Chain = "starknet"
-	ChainSui         Chain = "sui"
-	ChainTon         Chain = "ton"
-	ChainTron        Chain = "tron"
+	// Deprecated: Nansen retires this chain on 2027-02-01.
+	ChainInjective Chain = "injective"
+	// Deprecated: Nansen retires this chain on 2027-02-01.
+	ChainIotaEVM Chain = "iotaevm"
+	// Deprecated: Nansen retires this chain on 2027-02-01.
+	ChainLinea Chain = "linea"
+	// Deprecated: Nansen retires this chain on 2027-02-01.
+	ChainMantle Chain = "mantle"
+	// Deprecated: Nansen retires this chain on 2027-02-01.
+	ChainMantra Chain = "mantra"
+	// Deprecated: Nansen retires this chain on 2027-02-01.
+	ChainMonad Chain = "monad"
+	// Deprecated: Nansen retires this chain on 2027-02-01.
+	ChainNear Chain = "near"
+	// Deprecated: Nansen retires this chain on 2027-02-01.
+	ChainOptimism Chain = "optimism"
+	// Deprecated: Nansen retired this chain on 2026-11-25.
+	ChainPlasma Chain = "plasma"
+	// Deprecated: Nansen retires this chain on 2027-02-01.
+	ChainPolygon Chain = "polygon"
+	// Deprecated: Not in the current Nansen endpoint chain schemas.
+	ChainRonin Chain = "ronin"
+	// Deprecated: Not in the current Nansen endpoint chain schemas.
+	ChainScroll Chain = "scroll"
+	// Deprecated: Nansen retires this chain on 2027-02-01.
+	ChainSei    Chain = "sei"
+	ChainSolana Chain = "solana"
+	// Deprecated: Nansen retired this chain on 2026-11-25.
+	ChainSonic Chain = "sonic"
+	// Deprecated: Nansen retires this chain on 2027-02-01.
+	ChainStarknet Chain = "starknet"
+	// Deprecated: Nansen retires this chain on 2027-02-01.
+	ChainSui Chain = "sui"
+	// Deprecated: Nansen retired this chain on 2026-11-25.
+	ChainTon Chain = "ton"
+	// Deprecated: Nansen retires this chain on 2027-02-01.
+	ChainTron Chain = "tron"
 )
 
 // SortDirection controls ordering of result sets.
@@ -100,16 +130,31 @@ type SmartMoneyLabel string
 
 // LabelFund through LabelSmartHLPerpsTrader identify smart-money cohorts.
 const (
-	// Deprecated: Funds left the Smart Money cohort on 2026-09-09. On the current Smart Money and Token
-	// Screener endpoints, including LabelFund matches no wallets and excluding it has no effect. Nansen may
-	// reject it on smart-money holdings after 2026-12-22 and on the other endpoints after 2027-01-27. Use
-	// HistoricalLabelFund for historical snapshots; Hyperliquid perp endpoints still match Fund labels.
-	LabelFund               SmartMoneyLabel = "Fund"
-	LabelSmartTrader        SmartMoneyLabel = "Smart Trader"
-	Label30DSmartTrader     SmartMoneyLabel = "30D Smart Trader"
-	Label90DSmartTrader     SmartMoneyLabel = "90D Smart Trader"
+	// Deprecated: Funds left the Smart Money cohort on 2026-09-09. Current Smart Money Holdings
+	// rejects Fund since 2026-12-23; other legacy live filters may reject it after 2027-01-27.
+	// Use Funds.Holdings for current fund portfolios and HistoricalLabelFund for historical snapshots.
+	// Other endpoints, including Hyperliquid analytics, may still accept Fund.
+	LabelFund        SmartMoneyLabel = "Fund"
+	LabelSmartTrader SmartMoneyLabel = "Smart Trader"
+	// Deprecated: Use LabelSmartTrader for current cohorts; dated labels may be rejected after 2027-01-15.
+	Label30DSmartTrader SmartMoneyLabel = "30D Smart Trader"
+	// Deprecated: Use LabelSmartTrader for current cohorts; dated labels may be rejected after 2027-01-15.
+	Label90DSmartTrader SmartMoneyLabel = "90D Smart Trader"
+	// Deprecated: Use LabelSmartTrader for current cohorts; dated labels may be rejected after 2027-01-15.
 	Label180DSmartTrader    SmartMoneyLabel = "180D Smart Trader"
 	LabelSmartHLPerpsTrader SmartMoneyLabel = "Smart HL Perps Trader"
+	// The additional labels below are supported by selected label filters, not every Smart Money endpoint.
+	LabelPublicFigure        SmartMoneyLabel = "Public Figure"
+	LabelExchange            SmartMoneyLabel = "Exchange"
+	LabelWhale               SmartMoneyLabel = "Whale"
+	LabelBananaGunBotUser    SmartMoneyLabel = "BananaGun Bot User"
+	LabelTopMaestroBotUser   SmartMoneyLabel = "Top Maestro Bot User"
+	LabelTopBananaGunBotUser SmartMoneyLabel = "Top BananaGun Bot User"
+	LabelMaestroBotUser      SmartMoneyLabel = "Maestro Bot User"
+	LabelEarlyMAGICMiner     SmartMoneyLabel = "Early MAGIC Miner"
+	LabelFirstMoverLP        SmartMoneyLabel = "First Mover LP"
+	LabelFirstMoverStaking   SmartMoneyLabel = "First Mover Staking"
+	LabelProfitableLP        SmartMoneyLabel = "Profitable LP"
 )
 
 // TraderType filters the cohort of traders for the token screener.
