@@ -1,0 +1,42 @@
+---
+title: "Exact numbers"
+description: "Preserve decimal values, nullability and numeric filter precision"
+---
+
+New analytics models decode JSON numbers into `ExactNumber` instead of converting them to float64. Its fields are `Present`, `Null` and `Lexeme`. Only consume the lexeme when the value is present and non-null. Numeric strings documented by upstream remain strings.
+
+Legacy response types still contain float64 fields. The exact filter variants preserve **request** precision and do not change the response type of the corresponding legacy endpoint.
+
+The legacy `NumericRangeFilter` remains available for compatibility. For filters where a decimal must reach Nansen
+without a `float64` conversion, use the additive `Exact:Request` methods and `ExactNumericRangeFilter`. Bounds are
+validated JSON-number lexemes; `null` is rejected because the documented range contracts do not support null bounds.
+
+| Exact method | Exact filter type |
+| --- | --- |
+| `Profiler.AddressCurrentBalanceExact` | `ProfilerAddressBalancesExactFilters` |
+| `SmartMoney.NetflowExact` | `SmartMoneyNetflowExactFilters` |
+| `SmartMoney.HoldingsExact` | `SmartMoneyHoldingsExactFilters` |
+| `SmartMoney.HistoricalHoldingsExact` | `SmartMoneyHistoricalHoldingsExactFilters` |
+
+```go
+min, err := nansen.ExactNumberFromLexeme("0.12345678901234567890123456789")
+if err != nil {
+    log.Fatal(err)
+}
+
+resp, err := client.SmartMoney.HoldingsExact(ctx, &nansen.SmartMoneyHoldingsExactRequest{
+    Chains: []nansen.Chain{nansen.ChainEthereum},
+    Filters: &nansen.SmartMoneyHoldingsExactFilters{
+        ValueUSD: &nansen.ExactNumericRangeFilter{Min: min},
+    },
+})
+_ = resp
+if err != nil {
+    log.Fatal(err)
+}
+```
+
+The exact current-balance and Smart Money schemas are documented by Nansen under `/api/profiler/address-current-balances`,
+`/api/smart-money/netflows`, `/api/smart-money/holdings`, and `/api/smart-money/historical-holdings`.
+
+The zero-value `ExactNumber` has `Present=false`. A decoded JSON null has `Present=true`, `Null=true`. Numeric zero has a lexeme such as "0" and is not missing. For backtesting, retain source coverage, observation time, provider warnings and raw provenance separately.

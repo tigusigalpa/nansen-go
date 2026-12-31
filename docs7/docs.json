@@ -1,0 +1,42 @@
+{
+  "$schema": "https://context7.com/schema/docs7.json",
+  "name": "Nansen Go",
+  "colors": {
+    "primary": "#0D806D"
+  },
+  "navigation": {
+    "groups": [
+      {
+        "group": "Get started",
+        "pages": [
+          "index",
+          "quickstart",
+          "client",
+          "errors",
+          "precision",
+          "networks"
+        ]
+      },
+      {
+        "group": "Analytics",
+        "pages": [
+          "smart-money",
+          "pnl-leaderboard",
+          "token-data",
+          "profiler-portfolio",
+          "historical",
+          "perps",
+          "account-funds",
+          "project-financials"
+        ]
+      },
+      {
+        "group": "API reference",
+        "pages": [
+          "reference",
+          "changelog"
+        ]
+      }
+    ]
+  }
+}

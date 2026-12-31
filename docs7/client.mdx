@@ -1,0 +1,67 @@
+---
+title: "Client and retries"
+description: "Client options, deadlines, request defaults and concurrency"
+---
+
+A Nansen API key is required; client configuration options are optional.
+
+```go
+client, err := nansen.New(apiKey,
+    nansen.WithBaseURL("https://api.nansen.ai"),
+    nansen.WithHTTPClient(&http.Client{Timeout: 10*time.Second}),
+    nansen.WithTimeout(30*time.Second),
+    nansen.WithRetry(3, 500*time.Millisecond, 5*time.Second),
+)
+```
+
+| Option           | Description                                                                                            |
+|------------------|--------------------------------------------------------------------------------------------------------|
+| `WithBaseURL`    | Override the default base URL (`https://api.nansen.ai`).                                               |
+| `WithHTTPClient` | Provide a custom `*http.Client`.                                                                       |
+| `WithTimeout`    | A default request timeout, used when your context doesn't already carry a deadline.                    |
+| `WithRetry`      | Turns on automatic retries with exponential backoff. Takes max attempts, initial delay, and max delay. |
+
+The default base URL is `https://api.nansen.ai` and the default request timeout is 30 seconds. Retries are disabled unless configured. Share a constructed client between goroutines, but avoid mutating caller-owned request structures concurrently.
+
+## Retry behavior
+
+Once you've called `WithRetry`, the client quietly retries a few situations for you:
+
+- **429 Too Many Requests** - except for the explicit API key credit-cap error, it waits according to `Retry-After` or `RateLimit-Reset`/`X-RateLimit-Reset`, and stashes
+  `RateLimit-Remaining`/`X-RateLimit-Remaining` on the returned `APIError` in case you want to peek at your remaining
+  quota.
+- **Transient 5xx responses** - the kind that usually clear up on a second try.
+- **Flaky network errors** - unless your context has already been cancelled.
+
+Exponential backoff is capped by your max delay; an explicit provider Retry-After can be longer. One thing worth knowing: your timeout budget (from
+`WithTimeout` or a deadline on the context) covers **all** the attempts together, not each one on its own - so you
+always stay within the bound you asked for.
+
+An explicit credit-cap error is not retried. A positive server-directed retry delay may exceed the configured exponential-backoff cap, subject to context cancellation.
+
+## Optional fields and pagination
+
+Use pointer helpers to distinguish omitted values from explicit zero and false. Read each endpoint's required fields; not all methods use the same date, pagination or chain parameters. For paginated endpoints `Page` is 1-based; continue while `IsLastPage` is false, and account for data changing between requests.
+
+Optional request fields are pointers, which means `false`, `0`, and empty strings only get sent when you actually mean
+them:
+
+```go
+req := &nansen.TokenScreenerRequest{
+    Chains: []nansen.Chain{nansen.ChainSolana},
+    Filters: &nansen.TokenScreenerFilters{
+        IncludeStablecoins: nansen.BoolPtr(false),
+        MarketCapUSD: &nansen.NumericRangeFilter{
+            Min: nansen.Float64Ptr(1_000_000),
+            Max: nansen.Float64Ptr(50_000_000),
+        },
+    },
+}
+```
+
+To keep that from getting tedious, there are little helpers for the common types:
+
+- `StringPtr(s string) *string`
+- `IntPtr(i int) *int`
+- `BoolPtr(b bool) *bool`
+- `Float64Ptr(f float64) *float64`

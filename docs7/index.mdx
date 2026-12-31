@@ -1,0 +1,27 @@
+---
+title: "Nansen Go SDK"
+description: "Read-only Go client for Nansen analytics"
+---
+
+Nansen Go provides typed access to the Nansen API for analytics, wallet research and historical backtesting. It is an independent open-source Go SDK maintained by Igor Sazonov, not an official Nansen product.
+
+- Go 1.22 or later; standard library only.
+- v1.3.0 covers 47 read-only API routes, including 33 added in the December 2026 update.
+- Context cancellation, optional retry policy, typed errors, credit metadata, and exact decimal fields in newer analytics models.
+- No trading execution, wallet signing, bridge or exchange account access.
+
+## Start here
+
+| Task | Guide |
+| --- | --- |
+| Make your first request | [Quickstart](/quickstart) |
+| Configure the client | [Client and retries](/client) |
+| Work with Smart Money | [Smart Money](/smart-money), [PnL leaderboard](/pnl-leaderboard) |
+| Collect market and wallet data | [Token analytics](/token-data), [Wallet analytics](/profiler-portfolio) |
+| Research historical signals | [Historical data](/historical) |
+| Use Hyperliquid analytics | [Perpetuals](/perps) |
+| See every implemented method | [SDK reference](/reference) |
+
+[GitHub](https://github.com/tigusigalpa/nansen-go) · [Go package reference](https://pkg.go.dev/github.com/tigusigalpa/nansen-go@v1.3.0) · [Release notes](https://github.com/tigusigalpa/nansen-go/releases/tag/v1.3.0)
+
+The upstream [Nansen API documentation](https://docs.nansen.ai/) is authoritative for server-side coverage, pricing and lifecycle changes.

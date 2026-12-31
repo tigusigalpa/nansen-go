@@ -1,0 +1,21 @@
+---
+title: "Hyperliquid perpetual analytics"
+description: "Read-only perpetual positions, trades, leaderboard and screener"
+---
+
+The SDK exposes Hyperliquid analytics through SmartMoney.PerpTrades, Profiler.PerpPositions, Profiler.PerpTrades, Profiler.PerpPnLSummary, TokenGodMode.PerpPositions, TokenGodMode.PerpTrades, TokenGodMode.PerpPnLLeaderboard, Perps.Screener and Perps.Leaderboard.
+
+```go
+resp, err := client.TokenGodMode.PerpPositions(ctx, &nansen.TGMPerpPositionsRequest{
+    TokenSymbol: "BTC",
+    Pagination: &nansen.PaginationRequest{Page: nansen.IntPtr(1), PerPage: nansen.IntPtr(20)},
+})
+if err != nil {
+    log.Fatal(err)
+}
+fmt.Println(len(resp.Data))
+```
+
+These methods query Hyperliquid perpetual markets, including documented HIP-3 instrument symbols supported by the provider. They do not retrieve Bybit or OKX account positions. Funding values, side at a position flip and leverage fields need endpoint-specific interpretation. A snapshot of positions is not a complete trade history.
+
+No placing, closing or cancelling orders, wallet signing or bridge execution is implemented. Refer to [Perps reference](/reference#perps) and official [Nansen API](https://docs.nansen.ai/).

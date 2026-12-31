@@ -1,0 +1,47 @@
+---
+title: "Account and Fund Holdings"
+description: "Monitor API credits and retrieve the separate Fund cohort"
+---
+
+Track credits and lifecycle warnings per HTTP attempt, without shared client-global state:
+
+```go
+ctx := nansen.WithResponseObserver(context.Background(), func(meta nansen.ResponseMetadata) {
+    fmt.Printf("%s: %d credits remaining=%s request=%s sunset=%s\n",
+        meta.Path, meta.StatusCode, meta.CreditsRemaining.Lexeme, meta.RequestID, meta.Sunset)
+})
+account, err := client.Account.Get(ctx)
+if err != nil {
+    log.Fatal(err)
+}
+fmt.Println(account.Plan, account.CreditsRemaining.Lexeme)
+```
+
+The account response body and header are separate observations. Prefer the
+`X-Nansen-Credits-Remaining` metadata value when full microcredit precision is required.
+A missing credit header is not a zero balance. Observers are called synchronously
+for each received response, including retries; callbacks shared across requests must be concurrency-safe.
+
+### Fund Holdings
+
+Fund wallets are no longer part of the current Smart Money holdings cohort.
+Use the separate beta route; it has its own all-chain denominator and does not
+provide historical snapshots.
+
+```go
+funds, err := client.Funds.Holdings(ctx, &nansen.FundsHoldingsRequest{
+    Chains: []nansen.Chain{nansen.ChainEthereum, nansen.ChainSolana},
+    Filters: &nansen.FundsHoldingsFilters{IncludeNativeTokens: nansen.BoolPtr(true)},
+    Pagination: &nansen.PaginationRequest{Page: nansen.IntPtr(1), PerPage: nansen.IntPtr(20)},
+})
+if err != nil {
+    log.Fatal(err)
+}
+for _, row := range funds.Data {
+    fmt.Println(row.TokenSymbol, row.ValueUSD.Lexeme, row.HoldersCount)
+}
+```
+
+Fund Holdings is a beta endpoint and has no historical date query. Its share-of-holdings metric uses its own aggregate all-chain denominator; do not compare that fraction directly with the Smart Money cohort. Credits may be fractional; check the metadata's exact lexeme and differentiate missing values from zero.
+
+[Account](/reference#account) · [Funds](/reference#funds) · [Response metadata](/errors).

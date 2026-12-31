@@ -1,0 +1,107 @@
+---
+title: "SDK method reference"
+description: "Read-only Go service methods, typed requests, responses and REST paths"
+---
+
+This reference lists 51 public service methods covering 47 unique routes.
+Exact-filter variants share existing REST paths. The SDK does not implement trading execution.
+Each method receives a context.Context first. Click a method or type for Go package documentation.
+A beta endpoint is retained only where the provider still documents the beta route.
+
+## Account
+
+| Method | Request type | Response type | REST route |
+| --- | --- | --- | --- |
+| [`Get`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#AccountService.Get) | No request body | [`AccountResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#AccountResponse) | `GET /api/v1/account` |
+
+## SmartMoney
+
+| Method | Request type | Response type | REST route |
+| --- | --- | --- | --- |
+| [`DEXTrades`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#SmartMoneyService.DEXTrades) | [`SmartMoneyDexTradesRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#SmartMoneyDexTradesRequest) | [`SmartMoneyDexTradesResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#SmartMoneyDexTradesResponse) | `POST /api/v1/smart-money/dex-trades` |
+| [`HistoricalHoldings`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#SmartMoneyService.HistoricalHoldings) | [`SmartMoneyHistoricalHoldingsRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#SmartMoneyHistoricalHoldingsRequest) | [`SmartMoneyHistoricalHoldingsResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#SmartMoneyHistoricalHoldingsResponse) | `POST /api/v1/smart-money/historical-holdings` |
+| [`HistoricalHoldingsExact`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#SmartMoneyService.HistoricalHoldingsExact) | [`SmartMoneyHistoricalHoldingsExactRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#SmartMoneyHistoricalHoldingsExactRequest) | [`SmartMoneyHistoricalHoldingsResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#SmartMoneyHistoricalHoldingsResponse) | `POST /api/v1/smart-money/historical-holdings` |
+| [`Holdings`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#SmartMoneyService.Holdings) | [`SmartMoneyHoldingsRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#SmartMoneyHoldingsRequest) | [`SmartMoneyHoldingsResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#SmartMoneyHoldingsResponse) | `POST /api/v1/smart-money/holdings` |
+| [`HoldingsExact`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#SmartMoneyService.HoldingsExact) | [`SmartMoneyHoldingsExactRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#SmartMoneyHoldingsExactRequest) | [`SmartMoneyHoldingsResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#SmartMoneyHoldingsResponse) | `POST /api/v1/smart-money/holdings` |
+| [`Netflow`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#SmartMoneyService.Netflow) | [`SmartMoneyNetflowRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#SmartMoneyNetflowRequest) | [`SmartMoneyNetflowResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#SmartMoneyNetflowResponse) | `POST /api/v1/smart-money/netflow` |
+| [`NetflowExact`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#SmartMoneyService.NetflowExact) | [`SmartMoneyNetflowExactRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#SmartMoneyNetflowExactRequest) | [`SmartMoneyNetflowResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#SmartMoneyNetflowResponse) | `POST /api/v1/smart-money/netflow` |
+| [`PerpTrades`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#SmartMoneyService.PerpTrades) | [`SmartMoneyPerpTradesRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#SmartMoneyPerpTradesRequest) | [`SmartMoneyPerpTradesResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#SmartMoneyPerpTradesResponse) | `POST /api/v1/smart-money/perp-trades` |
+| [`PnLLeaderboard`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#SmartMoneyService.PnLLeaderboard) | [`SmartMoneyPnlLeaderboardRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#SmartMoneyPnlLeaderboardRequest) | [`SmartMoneyPnlLeaderboardResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#SmartMoneyPnlLeaderboardResponse) | `POST /api/v1/smart-money/pnl-leaderboard` |
+
+## Funds
+
+| Method | Request type | Response type | REST route |
+| --- | --- | --- | --- |
+| [`Holdings`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#FundsService.Holdings) | [`FundsHoldingsRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#FundsHoldingsRequest) | [`FundsHoldingsResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#FundsHoldingsResponse) | `POST /api/v1beta1/funds/holdings` |
+
+## TokenGodMode
+
+| Method | Request type | Response type | REST route |
+| --- | --- | --- | --- |
+| [`FlowIntelligence`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TokenGodModeService.FlowIntelligence) | [`TGMFlowIntelligenceRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TGMFlowIntelligenceRequest) | [`TGMFlowIntelligenceResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TGMFlowIntelligenceResponse) | `POST /api/v1/tgm/flow-intelligence` |
+| [`Flows`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TokenGodModeService.Flows) | [`TGMFlowsRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TGMFlowsRequest) | [`TGMFlowsResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TGMFlowsResponse) | `POST /api/v1/tgm/flows` |
+| [`Holders`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TokenGodModeService.Holders) | [`TGMHoldersRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TGMHoldersRequest) | [`TGMHoldersResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TGMHoldersResponse) | `POST /api/v1/tgm/holders` |
+| [`PerpPnLLeaderboard`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TokenGodModeService.PerpPnLLeaderboard) | [`TGMPerpPnlLeaderboardRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TGMPerpPnlLeaderboardRequest) | [`TGMPerpPnlLeaderboardResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TGMPerpPnlLeaderboardResponse) | `POST /api/v1/tgm/perp-pnl-leaderboard` |
+| [`PerpPositions`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TokenGodModeService.PerpPositions) | [`TGMPerpPositionsRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TGMPerpPositionsRequest) | [`TGMPerpPositionsResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TGMPerpPositionsResponse) | `POST /api/v1/tgm/perp-positions` |
+| [`PerpTrades`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TokenGodModeService.PerpTrades) | [`TGMPerpTradesRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TGMPerpTradesRequest) | [`TGMPerpTradesResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TGMPerpTradesResponse) | `POST /api/v1/tgm/perp-trades` |
+| [`TokenOHLCV`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TokenGodModeService.TokenOHLCV) | [`TokenOHLCVRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TokenOHLCVRequest) | [`TokenOHLCVResult`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TokenOHLCVResult) | `POST /api/v1/tgm/token-ohlcv` |
+| [`TokenScreener`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TokenGodModeService.TokenScreener) | [`TokenScreenerRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TokenScreenerRequest) | [`TokenScreenerResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TokenScreenerResponse) | `POST /api/v1/token-screener` |
+| [`Transfers`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TokenGodModeService.Transfers) | [`TGMTransfersRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TGMTransfersRequest) | [`TGMTransfersResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TGMTransfersResponse) | `POST /api/v1/tgm/transfers` |
+| [`WhoBoughtSold`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TokenGodModeService.WhoBoughtSold) | [`TGMWhoBoughtSoldRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TGMWhoBoughtSoldRequest) | [`TGMWhoBoughtSoldResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TGMWhoBoughtSoldResponse) | `POST /api/v1/tgm/who-bought-sold` |
+
+## Profiler
+
+| Method | Request type | Response type | REST route |
+| --- | --- | --- | --- |
+| [`AddressCurrentBalance`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#ProfilerService.AddressCurrentBalance) | [`ProfilerAddressBalancesRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#ProfilerAddressBalancesRequest) | [`ProfilerAddressBalancesResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#ProfilerAddressBalancesResponse) | `POST /api/v1/profiler/address/current-balance` |
+| [`AddressCurrentBalanceExact`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#ProfilerService.AddressCurrentBalanceExact) | [`ProfilerAddressBalancesExactRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#ProfilerAddressBalancesExactRequest) | [`ProfilerAddressBalancesResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#ProfilerAddressBalancesResponse) | `POST /api/v1/profiler/address/current-balance` |
+| [`AddressDEXTrades`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#ProfilerService.AddressDEXTrades) | [`ProfilerDexTradeRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#ProfilerDexTradeRequest) | [`ProfilerDexTradeResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#ProfilerDexTradeResponse) | `POST /api/v1/profiler/dex-trades` |
+| [`AddressLabels`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#ProfilerService.AddressLabels) | [`ProfilerAddressLabelsRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#ProfilerAddressLabelsRequest) | [`ProfilerAddressLabelsResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#ProfilerAddressLabelsResponse) | `POST /api/v1/profiler/address/labels` |
+| [`AddressPremiumLabels`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#ProfilerService.AddressPremiumLabels) | [`ProfilerAddressPremiumLabelsRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#ProfilerAddressPremiumLabelsRequest) | [`ProfilerAddressPremiumLabelsResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#ProfilerAddressPremiumLabelsResponse) | `POST /api/v1/profiler/address/premium-labels` |
+| [`AddressTransactions`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#ProfilerService.AddressTransactions) | [`ProfilerAddressTransactionsRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#ProfilerAddressTransactionsRequest) | [`ProfilerAddressTransactionsResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#ProfilerAddressTransactionsResponse) | `POST /api/v1/profiler/address/transactions` |
+| [`PerpPnLSummary`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#ProfilerService.PerpPnLSummary) | [`PerpPnlSummaryRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#PerpPnlSummaryRequest) | [`PerpPnlSummaryResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#PerpPnlSummaryResponse) | `POST /api/v1/profiler/perp-pnl-summary` |
+| [`PerpPositions`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#ProfilerService.PerpPositions) | [`PerpPositionsRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#PerpPositionsRequest) | [`PerpPositionsResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#PerpPositionsResponse) | `POST /api/v1/profiler/perp-positions` |
+| [`PerpTrades`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#ProfilerService.PerpTrades) | [`PerpTradeRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#PerpTradeRequest) | [`PerpTradeResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#PerpTradeResponse) | `POST /api/v1/profiler/perp-trades` |
+| [`TransactionLookup`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#ProfilerService.TransactionLookup) | [`TransactionLookupRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TransactionLookupRequest) | [`TransactionLookupListResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TransactionLookupListResponse) | `POST /api/v1/transaction-with-token-transfer-lookup` |
+
+## Portfolio
+
+| Method | Request type | Response type | REST route |
+| --- | --- | --- | --- |
+| [`DeFiHoldings`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#PortfolioService.DeFiHoldings) | [`PortfolioDefiHoldingsRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#PortfolioDefiHoldingsRequest) | [`PortfolioDefiHoldingsResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#PortfolioDefiHoldingsResponse) | `POST /api/v1/portfolio/defi-holdings` |
+
+## Perps
+
+| Method | Request type | Response type | REST route |
+| --- | --- | --- | --- |
+| [`Leaderboard`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#PerpsService.Leaderboard) | [`PerpLeaderboardRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#PerpLeaderboardRequest) | [`PerpLeaderboardResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#PerpLeaderboardResponse) | `POST /api/v1/perp-leaderboard` |
+| [`Screener`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#PerpsService.Screener) | [`PerpScreenerRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#PerpScreenerRequest) | [`PerpScreenerResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#PerpScreenerResponse) | `POST /api/v1/perp-screener` |
+
+## Historical
+
+| Method | Request type | Response type | REST route |
+| --- | --- | --- | --- |
+| [`HistoricalAddressTokenBalances`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#HistoricalService.HistoricalAddressTokenBalances) | [`ProfilerHistoricalTokenBalancesRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#ProfilerHistoricalTokenBalancesRequest) | [`ProfilerHistoricalTokenBalancesResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#ProfilerHistoricalTokenBalancesResponse) | `POST /api/v1/profiler/address/historical-token-balances` |
+| [`HistoricalAddressTransactions`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#HistoricalService.HistoricalAddressTransactions) | [`ProfilerAddressHistoricalTransactionsRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#ProfilerAddressHistoricalTransactionsRequest) | [`ProfilerAddressHistoricalTransactionsResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#ProfilerAddressHistoricalTransactionsResponse) | `POST /api/v1/profiler/address/historical-transactions` |
+| [`HistoricalSmartMoneyTokenBalances`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#HistoricalService.HistoricalSmartMoneyTokenBalances) | [`SmartMoneyHistoricalTokenBalancesRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#SmartMoneyHistoricalTokenBalancesRequest) | [`SmartMoneyHistoricalTokenBalancesResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#SmartMoneyHistoricalTokenBalancesResponse) | `POST /api/v1/smart-money/historical-token-balances` |
+| [`HistoricalTokenDEXTrades`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#HistoricalService.HistoricalTokenDEXTrades) | [`TGMHistoricalDexTradesRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TGMHistoricalDexTradesRequest) | [`TGMHistoricalDexTradesResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TGMHistoricalDexTradesResponse) | `POST /api/v1/tgm/historical-dex-trades` |
+| [`HistoricalTokenFlowSummary`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#HistoricalService.HistoricalTokenFlowSummary) | [`TGMHistoricalTokenFlowSummaryRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TGMHistoricalTokenFlowSummaryRequest) | [`TGMHistoricalTokenFlowSummaryResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TGMHistoricalTokenFlowSummaryResponse) | `POST /api/v1/tgm/historical-token-flow-summary` |
+| [`HistoricalTokenOHLCV`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#HistoricalService.HistoricalTokenOHLCV) | [`TGMHistoricalTokenOHLCVRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TGMHistoricalTokenOHLCVRequest) | [`TokenOHLCVResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TokenOHLCVResponse) | `POST /api/v1beta1/tgm/historical-token-ohlcv` |
+| [`HistoricalTokenPerpsFlows`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#HistoricalService.HistoricalTokenPerpsFlows) | [`TGMHistoricalTokenRecentFlowsSummaryPerpsRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TGMHistoricalTokenRecentFlowsSummaryPerpsRequest) | [`TGMHistoricalTokenRecentFlowsSummaryPerpsResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TGMHistoricalTokenRecentFlowsSummaryPerpsResponse) | `POST /api/v1beta1/tgm/historical-token-recent-flows-summary-perps` |
+| [`HistoricalTokenPnLLeaderboard`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#HistoricalService.HistoricalTokenPnLLeaderboard) | [`TGMHistoricalPnlLeaderboardRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TGMHistoricalPnlLeaderboardRequest) | [`TGMHistoricalPnlLeaderboardResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TGMHistoricalPnlLeaderboardResponse) | `POST /api/v1/tgm/historical-pnl-leaderboard` |
+| [`HistoricalTokenQuantScores`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#HistoricalService.HistoricalTokenQuantScores) | [`TgmHistoricalTokenQuantScoresRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TgmHistoricalTokenQuantScoresRequest) | [`TgmHistoricalTokenQuantScoresResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TgmHistoricalTokenQuantScoresResponse) | `POST /api/v1/tgm/historical-token-quant-scores` |
+| [`HistoricalTokenScreener`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#HistoricalService.HistoricalTokenScreener) | [`TokenScreenerHistoricalRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TokenScreenerHistoricalRequest) | [`TokenScreenerHistoricalResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TokenScreenerHistoricalResponse) | `POST /api/v1beta1/token-screener/historical` |
+| [`HistoricalTokenTopHolders`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#HistoricalService.HistoricalTokenTopHolders) | [`TGMHistoricalTopHoldersRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TGMHistoricalTopHoldersRequest) | [`TGMHistoricalTopHoldersResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TGMHistoricalTopHoldersResponse) | `POST /api/v1/tgm/historical-top-holders` |
+| [`HistoricalTokenWhoBoughtSold`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#HistoricalService.HistoricalTokenWhoBoughtSold) | [`TGMHistoricalWhoBoughtSoldRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TGMHistoricalWhoBoughtSoldRequest) | [`TGMHistoricalWhoBoughtSoldResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#TGMHistoricalWhoBoughtSoldResponse) | `POST /api/v1/tgm/historical-who-bought-sold` |
+| [`HistoricalTransactionLookup`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#HistoricalService.HistoricalTransactionLookup) | [`ProfilerHistoricalTransactionLookupRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#ProfilerHistoricalTransactionLookupRequest) | [`ProfilerHistoricalTransactionLookupListResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#ProfilerHistoricalTransactionLookupListResponse) | `POST /api/v1/profiler/historical-transaction-lookup` |
+
+## ProjectFinancials
+
+| Method | Request type | Response type | REST route |
+| --- | --- | --- | --- |
+| [`Projects`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#ProjectFinancialsService.Projects) | [`ProjectFinancialsProjectsRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#ProjectFinancialsProjectsRequest) | [`ProjectFinancialsProjectsResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#ProjectFinancialsProjectsResponse) | `POST /api/v1beta1/project-financials/projects` |
+| [`Ranking`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#ProjectFinancialsService.Ranking) | [`ProjectFinancialsRankingRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#ProjectFinancialsRankingRequest) | [`ProjectFinancialsRankingResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#ProjectFinancialsRankingResponse) | `POST /api/v1beta1/project-financials/ranking` |
+| [`Summary`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#ProjectFinancialsService.Summary) | [`ProjectFinancialsSummaryRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#ProjectFinancialsSummaryRequest) | [`ProjectFinancialsSummaryResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#ProjectFinancialsSummaryResponse) | `POST /api/v1beta1/project-financials/summary` |
+| [`Timeseries`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#ProjectFinancialsService.Timeseries) | [`ProjectFinancialsTimeseriesRequest`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#ProjectFinancialsTimeseriesRequest) | [`ProjectFinancialsTimeseriesResponse`](https://pkg.go.dev/github.com/tigusigalpa/nansen-go#ProjectFinancialsTimeseriesResponse) | `POST /api/v1beta1/project-financials/timeseries` |
+
+Generated from Go source with `python3 scripts/generate_docs_reference.py`. Run with `--check` to verify the checked-in table.

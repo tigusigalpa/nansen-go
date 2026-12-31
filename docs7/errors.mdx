@@ -1,0 +1,58 @@
+---
+title: "Errors and response metadata"
+description: "Structured API errors, request IDs, credit quotas and lifecycle headers"
+---
+
+HTTP error responses come back as an `*nansen.APIError`. Local validation, network and JSON decoding errors are returned separately:
+
+```go
+resp, err := client.SmartMoney.Netflow(ctx, req)
+if err != nil {
+    var apiErr *nansen.APIError
+    if errors.As(err, &apiErr) {
+        fmt.Println(apiErr.StatusCode)
+        fmt.Println(apiErr.Message, apiErr.Code, apiErr.RequestID)
+        // Inspect apiErr.RawBody only after removing sensitive data.
+        fmt.Println(apiErr.Headers.Get("RateLimit-Remaining"))
+        if apiErr.RetryAfter != nil {
+            fmt.Println("retry after:", *apiErr.RetryAfter)
+        }
+        if apiErr.RateLimitRemaining != nil {
+            fmt.Println("requests remaining:", *apiErr.RateLimitRemaining)
+        }
+    }
+}
+```
+
+If you just want to branch on the kind of failure, reach for `errors.Is` and the built-in sentinels:
+
+```go
+if errors.Is(err, nansen.ErrCreditLimitReached) { /* budget exhausted; don't immediately retry */ } else if errors.Is(err, nansen.ErrRateLimited) { /* rate limited */ }
+if errors.Is(err, nansen.ErrUnauthorized) { /* ... */ }
+if errors.Is(err, nansen.ErrNotFound)      { /* ... */ }
+```
+
+HTTP failures include `APIError.Code`, `RequestID`, `Param`, `DocURL`, optional retry delay, raw body and headers. For unfamiliar codes, use the HTTP status and inspect the raw provider payload. Local validation errors are not HTTP responses.
+
+## Per-attempt metadata
+
+`WithResponseObserver` attaches a callback to a context, not a global metadata field. It receives every HTTP response attempt, including unsuccessful and retried attempts. If the callback is shared concurrently, synchronize its mutable state.
+
+```go
+ctx := nansen.WithResponseObserver(context.Background(), func(m nansen.ResponseMetadata) {
+    fmt.Println(m.RequestID, m.StatusCode, m.CreditsUsed.Lexeme)
+    if m.CreditsRemaining.Present && !m.CreditsRemaining.Null {
+        fmt.Println("Remaining:", m.CreditsRemaining.Lexeme)
+    }
+    fmt.Println("Sunset:", m.Sunset)
+})
+account, err := client.Account.Get(ctx)
+if err != nil {
+    log.Fatal(err)
+}
+fmt.Println(account.Plan)
+```
+
+The cost header describes the quoted cost; the used header describes the amount actually deducted. Missing balance is unknown rather than zero. A failed request may have positive quoted cost and zero used credits. Do not log full response headers or raw bodies into public telemetry without inspecting them for sensitive information.
+
+[Nansen error reference](https://docs.nansen.ai/getting-started/error-handling).

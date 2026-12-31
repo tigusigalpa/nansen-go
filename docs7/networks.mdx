@@ -1,0 +1,30 @@
+---
+title: "Chains and API lifecycle"
+description: "Endpoint-specific network support and documented retirements"
+---
+
+Use the request's declared Go chain type. Most APIs take `nansen.Chain` or `[]nansen.Chain`; labels and daily historical holdings have dedicated chain types.
+
+`ChainAll` only works on endpoints that document an all-chain query. Use it as the single list element rather than mixing it with other chains. Requests explicitly listing a retired or unsupported chain fail local validation; the SDK never silently removes it. Default/all coverage can change upstream.
+
+## Announced retirements
+
+November 25, 2026: Algorand, Aptos, Chiliz, Gravity, Katana, Stacks, Viction, TON, Sonic, Plasma and Bitlayer.
+
+February 1, 2027: Arbitrum, Arc, Avalanche, Bitcoin, Citrea, HyperEVM, Injective, IOTA EVM, Linea, Mantle, Mantra, Metis, Monad, NEAR, Optimism, Polygon, Sei, Starknet, Stellar, Sui and Tron.
+
+Ethereum, Solana, Base, BNB, Hyperliquid and Robinhood remain in the announced provider-wide set. This is not a guarantee that every endpoint works on every remaining chain; Hyperliquid and HyperEVM are distinct.
+
+```go
+if retirement, ok := nansen.ChainRetirementDate(nansen.ChainNear); ok {
+    fmt.Println(retirement.Format("2006-01-02"))
+}
+```
+
+## Labels and historical paths
+
+Current Smart Money Holdings rejects Fund labels in both include and exclude filters. Historical Fund labels remain valid. Dated live Smart Trader labels may be rejected after January 15, 2027. Prefer unified Smart Trader for current queries and keep original point-in-time labels for historical research.
+
+Ten migrated historical routes use stable v1 before January 13, 2027. Three historical methods remain on beta paths, as do Fund Holdings and Project Financials. Do not rewrite stored data to compensate for a provider coverage change.
+
+[Chain retirement notice](https://docs.nansen.ai/api/changelog/29-10-2026-chain-retirement) · [API migration](https://docs.nansen.ai/api-migration) · [Historical v1 migration](https://docs.nansen.ai/api/backtesting-data/historical-v1-migration).

@@ -1,0 +1,53 @@
+---
+title: "Wallet analytics and portfolio"
+description: "Address labels, balances, transactions, DeFi and wallet perpetuals"
+---
+
+Use the endpoint-specific `ProfilerLabelsChain` type for labels. The regular endpoint excludes premium labels; use
+`AddressPremiumLabels` when those classifications are required.
+
+```go
+labels, err := client.Profiler.AddressLabels(ctx, &nansen.ProfilerAddressLabelsRequest{
+    Address: "0x0000000000000000000000000000000000000000",
+    Chain:   nansen.ProfilerLabelsChainEthereum,
+})
+if err != nil {
+    log.Fatal(err)
+}
+for _, label := range labels.Data {
+    fmt.Println(label.Label)
+}
+```
+
+The Profiler service exposes current balance, DEX trade history, address transactions, transaction lookup, label methods and Hyperliquid wallet analytics. AddressLabels and AddressPremiumLabels are different API endpoints; premium labels can have different credit cost.
+
+## Solana transaction lookup
+
+```go
+resp, err := client.Profiler.TransactionLookup(ctx, &nansen.TransactionLookupRequest{
+    Chain: nansen.ChainSolana,
+    TransactionHash: "YOUR_SOLANA_TRANSACTION_SIGNATURE",
+})
+if err != nil {
+    log.Fatal(err)
+}
+for _, tx := range resp.Data {
+    fmt.Println(tx.TransactionHash, tx.ReceiptStatus, tx.FeeNative.Lexeme)
+}
+```
+
+Use a genuine Solana base58 transaction signature at runtime. For Solana, inspect signers, programs, fees and balance changes; an EVM-style single from/to transaction model is not sufficient.
+
+## DeFi holdings
+
+```go
+resp, err := client.Portfolio.DeFiHoldings(ctx, &nansen.PortfolioDefiHoldingsRequest{
+    WalletAddress: "YOUR_WALLET_ADDRESS",
+})
+if err != nil {
+    log.Fatal(err)
+}
+fmt.Println(resp)
+```
+
+Use the wallet_address field, not a deprecated address alias. Portfolio data is read-only and not a connected exchange account. See [SDK reference](/reference#profiler) and [Portfolio](/reference#portfolio).
