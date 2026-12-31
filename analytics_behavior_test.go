@@ -13,7 +13,9 @@ func TestFundsAndAccountPreserveExactValues(t *testing.T) {
 		switch r.URL.Path {
 		case "/api/v1/account":
 			w.Header().Set("X-Nansen-Credits-Remaining", "8589934592.000001")
-			w.Write([]byte(`{"user_id":"account","plan":"pro","credits_remaining":8589934592}`))
+			if _, err := w.Write([]byte(`{"user_id":"account","plan":"pro","credits_remaining":8589934592}`)); err != nil {
+				t.Error(err)
+			}
 		case "/api/v1beta1/funds/holdings":
 			var body map[string]json.RawMessage
 			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
@@ -22,7 +24,9 @@ func TestFundsAndAccountPreserveExactValues(t *testing.T) {
 			if string(body["filters"]) != `{"value_usd":{"min":10000000000000000.000001}}` {
 				t.Errorf("filters=%s", body["filters"])
 			}
-			w.Write([]byte(`{"data":[{"chain":"ethereum","token_address":"0x1","token_symbol":"T","token_sectors":[],"holders_count":1,"token_age_days":30,"value_usd":10000000000000000.000001,"market_cap_usd":null}],"pagination":{}}`))
+			if _, err := w.Write([]byte(`{"data":[{"chain":"ethereum","token_address":"0x1","token_symbol":"T","token_sectors":[],"holders_count":1,"token_age_days":30,"value_usd":10000000000000000.000001,"market_cap_usd":null}],"pagination":{}}`)); err != nil {
+				t.Error(err)
+			}
 		default:
 			t.Errorf("unknown path: %s", r.URL.Path)
 		}
@@ -71,7 +75,9 @@ func TestSolanaTransactionLookupFields(t *testing.T) {
 		if r.URL.Path != "/api/v1/transaction-with-token-transfer-lookup" {
 			t.Errorf("path=%s", r.URL.Path)
 		}
-		w.Write([]byte(`{"data":[{"chain":"solana","transaction_hash":"signature","receipt_status":1,"signers":["payer"],"fee_native":0.000005,"programs":["program"],"balance_changes":[{"address":"payer","token_symbol":"SOL","amount":-0.123456789}]}]}`))
+		if _, err := w.Write([]byte(`{"data":[{"chain":"solana","transaction_hash":"signature","receipt_status":1,"signers":["payer"],"fee_native":0.000005,"programs":["program"],"balance_changes":[{"address":"payer","token_symbol":"SOL","amount":-0.123456789}]}]}`)); err != nil {
+			t.Error(err)
+		}
 	}))
 	defer srv.Close()
 	c := newTestClient(t, srv)

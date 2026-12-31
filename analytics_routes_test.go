@@ -22,7 +22,9 @@ func TestAnalyticsRoutes(t *testing.T) {
 			}
 
 			w.Header().Set("Content-Type", "application/json")
-			w.Write([]byte(`{"user_id":"sample","plan":"sample","credits_remaining":1.125}`))
+			if _, err := w.Write([]byte(`{"user_id":"sample","plan":"sample","credits_remaining":1.125}`)); err != nil {
+				t.Error(err)
+			}
 		}))
 		defer srv.Close()
 		c := newTestClient(t, srv)
@@ -49,7 +51,9 @@ func TestAnalyticsRoutes(t *testing.T) {
 				t.Errorf("wrong body: got %v want %v", actual, want)
 			}
 			w.Header().Set("Content-Type", "application/json")
-			w.Write([]byte(`{"data":[{"chain":"ethereum","token_address":"sample","token_symbol":"sample","token_sectors":["sample"],"holders_count":1,"token_age_days":1}],"pagination":{}}`))
+			if _, err := w.Write([]byte(`{"data":[{"chain":"ethereum","token_address":"sample","token_symbol":"sample","token_sectors":["sample"],"holders_count":1,"token_age_days":1}],"pagination":{}}`)); err != nil {
+				t.Error(err)
+			}
 		}))
 		defer srv.Close()
 		c := newTestClient(t, srv)
@@ -80,7 +84,9 @@ func TestAnalyticsRoutes(t *testing.T) {
 				t.Errorf("wrong body: got %v want %v", actual, want)
 			}
 			w.Header().Set("Content-Type", "application/json")
-			w.Write([]byte(`{"data":[{"trader_address_label":"sample","trader_address":"sample","token_symbol":"sample","action":"sample","type":"Market","block_timestamp":"sample","transaction_hash":"sample"}],"pagination":{}}`))
+			if _, err := w.Write([]byte(`{"data":[{"trader_address_label":"sample","trader_address":"sample","token_symbol":"sample","action":"sample","type":"Market","block_timestamp":"sample","transaction_hash":"sample"}],"pagination":{}}`)); err != nil {
+				t.Error(err)
+			}
 		}))
 		defer srv.Close()
 		c := newTestClient(t, srv)
@@ -111,7 +117,9 @@ func TestAnalyticsRoutes(t *testing.T) {
 				t.Errorf("wrong body: got %v want %v", actual, want)
 			}
 			w.Header().Set("Content-Type", "application/json")
-			w.Write([]byte(`{"data":[{"address":"sample","realized_pnl_usd":1.125,"unrealized_pnl_usd":1.125,"total_pnl_usd":1.125,"n_trades":1,"n_tokens":1,"open_trades":1,"held_tokens_count":1}],"pagination":{}}`))
+			if _, err := w.Write([]byte(`{"data":[{"address":"sample","realized_pnl_usd":1.125,"unrealized_pnl_usd":1.125,"total_pnl_usd":1.125,"n_trades":1,"n_tokens":1,"open_trades":1,"held_tokens_count":1}],"pagination":{}}`)); err != nil {
+				t.Error(err)
+			}
 		}))
 		defer srv.Close()
 		c := newTestClient(t, srv)
@@ -142,7 +150,9 @@ func TestAnalyticsRoutes(t *testing.T) {
 				t.Errorf("wrong body: got %v want %v", actual, want)
 			}
 			w.Header().Set("Content-Type", "application/json")
-			w.Write([]byte(`{"data":{}}`))
+			if _, err := w.Write([]byte(`{"data":{}}`)); err != nil {
+				t.Error(err)
+			}
 		}))
 		defer srv.Close()
 		c := newTestClient(t, srv)
@@ -173,7 +183,9 @@ func TestAnalyticsRoutes(t *testing.T) {
 				t.Errorf("wrong body: got %v want %v", actual, want)
 			}
 			w.Header().Set("Content-Type", "application/json")
-			w.Write([]byte(`{"pagination":{},"data":[{"timestamp":"sample","side":"Long","action":"sample","block_number":1,"token_symbol":"sample","price":1.125,"size":1.125,"value_usd":1.125,"start_position":1.125,"closed_pnl":1.125,"crossed":false,"fee_usd":1.125,"fee_token_symbol":"sample","transaction_hash":"sample","user":"sample","oid":1,"fill_count":1}]}`))
+			if _, err := w.Write([]byte(`{"pagination":{},"data":[{"timestamp":"sample","side":"Long","action":"sample","block_number":1,"token_symbol":"sample","price":1.125,"size":1.125,"value_usd":1.125,"start_position":1.125,"closed_pnl":1.125,"crossed":false,"fee_usd":1.125,"fee_token_symbol":"sample","transaction_hash":"sample","user":"sample","oid":1,"fill_count":1}]}`)); err != nil {
+				t.Error(err)
+			}
 		}))
 		defer srv.Close()
 		c := newTestClient(t, srv)
@@ -204,7 +216,9 @@ func TestAnalyticsRoutes(t *testing.T) {
 				t.Errorf("wrong body: got %v want %v", actual, want)
 			}
 			w.Header().Set("Content-Type", "application/json")
-			w.Write([]byte(`{"data":{"top5_coins":[{"coin":"sample","realized_pnl_usd":1.125,"realized_roi":1.125,"closed_trade_count":1,"fees_usd":1.125}],"traded_coin_count":1,"traded_times":1,"closed_trade_count":1,"winning_trade_count":1,"realized_pnl_usd":1.125,"realized_pnl_percent":1.125,"win_rate":1.125,"fees_usd":1.125}}`))
+			if _, err := w.Write([]byte(`{"data":{"top5_coins":[{"coin":"sample","realized_pnl_usd":1.125,"realized_roi":1.125,"closed_trade_count":1,"fees_usd":1.125}],"traded_coin_count":1,"traded_times":1,"closed_trade_count":1,"winning_trade_count":1,"realized_pnl_usd":1.125,"realized_pnl_percent":1.125,"win_rate":1.125,"fees_usd":1.125}}`)); err != nil {
+				t.Error(err)
+			}
 		}))
 		defer srv.Close()
 		c := newTestClient(t, srv)
@@ -235,7 +249,9 @@ func TestAnalyticsRoutes(t *testing.T) {
 				t.Errorf("wrong body: got %v want %v", actual, want)
 			}
 			w.Header().Set("Content-Type", "application/json")
-			w.Write([]byte(`{"data":[{"leverage":"sample"}],"pagination":{}}`))
+			if _, err := w.Write([]byte(`{"data":[{"leverage":"sample"}],"pagination":{}}`)); err != nil {
+				t.Error(err)
+			}
 		}))
 		defer srv.Close()
 		c := newTestClient(t, srv)
@@ -266,7 +282,9 @@ func TestAnalyticsRoutes(t *testing.T) {
 				t.Errorf("wrong body: got %v want %v", actual, want)
 			}
 			w.Header().Set("Content-Type", "application/json")
-			w.Write([]byte(`{"data":[{"trader_address":"sample","action":"sample","type":"MARKET","block_timestamp":"sample","transaction_hash":"sample"}],"pagination":{}}`))
+			if _, err := w.Write([]byte(`{"data":[{"trader_address":"sample","action":"sample","type":"MARKET","block_timestamp":"sample","transaction_hash":"sample"}],"pagination":{}}`)); err != nil {
+				t.Error(err)
+			}
 		}))
 		defer srv.Close()
 		c := newTestClient(t, srv)
@@ -297,7 +315,9 @@ func TestAnalyticsRoutes(t *testing.T) {
 				t.Errorf("wrong body: got %v want %v", actual, want)
 			}
 			w.Header().Set("Content-Type", "application/json")
-			w.Write([]byte(`{"data":[{"trader_address":"sample"}],"pagination":{}}`))
+			if _, err := w.Write([]byte(`{"data":[{"trader_address":"sample"}],"pagination":{}}`)); err != nil {
+				t.Error(err)
+			}
 		}))
 		defer srv.Close()
 		c := newTestClient(t, srv)
@@ -328,7 +348,9 @@ func TestAnalyticsRoutes(t *testing.T) {
 				t.Errorf("wrong body: got %v want %v", actual, want)
 			}
 			w.Header().Set("Content-Type", "application/json")
-			w.Write([]byte(`{"data":[{"token_symbol":"sample"}],"pagination":{}}`))
+			if _, err := w.Write([]byte(`{"data":[{"token_symbol":"sample"}],"pagination":{}}`)); err != nil {
+				t.Error(err)
+			}
 		}))
 		defer srv.Close()
 		c := newTestClient(t, srv)
@@ -359,7 +381,9 @@ func TestAnalyticsRoutes(t *testing.T) {
 				t.Errorf("wrong body: got %v want %v", actual, want)
 			}
 			w.Header().Set("Content-Type", "application/json")
-			w.Write([]byte(`{"data":[{"trader_address":"sample"}],"pagination":{}}`))
+			if _, err := w.Write([]byte(`{"data":[{"trader_address":"sample"}],"pagination":{}}`)); err != nil {
+				t.Error(err)
+			}
 		}))
 		defer srv.Close()
 		c := newTestClient(t, srv)
@@ -390,7 +414,9 @@ func TestAnalyticsRoutes(t *testing.T) {
 				t.Errorf("wrong body: got %v want %v", actual, want)
 			}
 			w.Header().Set("Content-Type", "application/json")
-			w.Write([]byte(`{"chain":"sample","token_address":"sample","timeframe":"sample","data":[{"interval_start":"sample","market_cap":{}}]}`))
+			if _, err := w.Write([]byte(`{"chain":"sample","token_address":"sample","timeframe":"sample","data":[{"interval_start":"sample","market_cap":{}}]}`)); err != nil {
+				t.Error(err)
+			}
 		}))
 		defer srv.Close()
 		c := newTestClient(t, srv)
@@ -421,7 +447,9 @@ func TestAnalyticsRoutes(t *testing.T) {
 				t.Errorf("wrong body: got %v want %v", actual, want)
 			}
 			w.Header().Set("Content-Type", "application/json")
-			w.Write([]byte(`{"data":[{"block_timestamp":"sample","transaction_hash":"sample","from_address":"sample","to_address":"sample"}],"pagination":{}}`))
+			if _, err := w.Write([]byte(`{"data":[{"block_timestamp":"sample","transaction_hash":"sample","from_address":"sample","to_address":"sample"}],"pagination":{}}`)); err != nil {
+				t.Error(err)
+			}
 		}))
 		defer srv.Close()
 		c := newTestClient(t, srv)
@@ -452,7 +480,9 @@ func TestAnalyticsRoutes(t *testing.T) {
 				t.Errorf("wrong body: got %v want %v", actual, want)
 			}
 			w.Header().Set("Content-Type", "application/json")
-			w.Write([]byte(`{"data":[{}],"pagination":{}}`))
+			if _, err := w.Write([]byte(`{"data":[{}],"pagination":{}}`)); err != nil {
+				t.Error(err)
+			}
 		}))
 		defer srv.Close()
 		c := newTestClient(t, srv)
@@ -483,7 +513,9 @@ func TestAnalyticsRoutes(t *testing.T) {
 				t.Errorf("wrong body: got %v want %v", actual, want)
 			}
 			w.Header().Set("Content-Type", "application/json")
-			w.Write([]byte(`{"pagination":{},"data":[{"chain":"sample","method":"sample","block_timestamp":"sample","transaction_hash":"sample","source_type":"sample"}]}`))
+			if _, err := w.Write([]byte(`{"pagination":{},"data":[{"chain":"sample","method":"sample","block_timestamp":"sample","transaction_hash":"sample","source_type":"sample"}]}`)); err != nil {
+				t.Error(err)
+			}
 		}))
 		defer srv.Close()
 		c := newTestClient(t, srv)
@@ -514,7 +546,9 @@ func TestAnalyticsRoutes(t *testing.T) {
 				t.Errorf("wrong body: got %v want %v", actual, want)
 			}
 			w.Header().Set("Content-Type", "application/json")
-			w.Write([]byte(`{"data":[{"chain":"sample","transaction_hash":"sample","from_address":"sample","from_address_label":"sample","to_address":"sample","to_address_label":"sample","native_value":1.125,"dated_native_price":1.125,"dated_native_value_usd":1.125,"current_native_price":1.125,"current_native_value_usd":1.125,"receipt_status":1,"block_timestamp":"sample","token_transfer_array":[{"from_address":"sample","from_address_label":"sample","to_address":"sample","to_address_label":"sample","token_address":"sample","token_symbol":"sample","token_amount":1.125,"dated_price_usd":1.125,"dated_value_usd":1.125,"current_price_usd":1.125,"current_value_usd":1.125,"transfer_id":"sample"}],"nft_transfer_array":[{"from_address":"sample","from_address_label":"sample","to_address":"sample","to_address_label":"sample","project_id":"sample","collection_name":"sample","nft_id":"sample"}]}]}`))
+			if _, err := w.Write([]byte(`{"data":[{"chain":"sample","transaction_hash":"sample","from_address":"sample","from_address_label":"sample","to_address":"sample","to_address_label":"sample","native_value":1.125,"dated_native_price":1.125,"dated_native_value_usd":1.125,"current_native_price":1.125,"current_native_value_usd":1.125,"receipt_status":1,"block_timestamp":"sample","token_transfer_array":[{"from_address":"sample","from_address_label":"sample","to_address":"sample","to_address_label":"sample","token_address":"sample","token_symbol":"sample","token_amount":1.125,"dated_price_usd":1.125,"dated_value_usd":1.125,"current_price_usd":1.125,"current_value_usd":1.125,"transfer_id":"sample"}],"nft_transfer_array":[{"from_address":"sample","from_address_label":"sample","to_address":"sample","to_address_label":"sample","project_id":"sample","collection_name":"sample","nft_id":"sample"}]}]}`)); err != nil {
+				t.Error(err)
+			}
 		}))
 		defer srv.Close()
 		c := newTestClient(t, srv)
@@ -545,7 +579,9 @@ func TestAnalyticsRoutes(t *testing.T) {
 				t.Errorf("wrong body: got %v want %v", actual, want)
 			}
 			w.Header().Set("Content-Type", "application/json")
-			w.Write([]byte(`{"data":[{"date":"sample"}],"pagination":{}}`))
+			if _, err := w.Write([]byte(`{"data":[{"date":"sample"}],"pagination":{}}`)); err != nil {
+				t.Error(err)
+			}
 		}))
 		defer srv.Close()
 		c := newTestClient(t, srv)
@@ -576,7 +612,9 @@ func TestAnalyticsRoutes(t *testing.T) {
 				t.Errorf("wrong body: got %v want %v", actual, want)
 			}
 			w.Header().Set("Content-Type", "application/json")
-			w.Write([]byte(`{"data":[{"chain":"sample","transaction_hash":"sample","from_address":"sample","from_address_label":"sample","to_address":"sample","to_address_label":"sample","native_value":1.125,"dated_native_price":1.125,"dated_native_value_usd":1.125,"as_of_date_native_price":1.125,"as_of_date_native_value_usd":1.125,"receipt_status":1,"block_timestamp":"sample","as_of_date":"sample","method":"sample","token_transfer_array":[{"from_address":"sample","from_address_label":"sample","to_address":"sample","to_address_label":"sample","token_address":"sample","token_symbol":"sample","token_amount":1.125,"dated_price_usd":1.125,"dated_value_usd":1.125,"as_of_date_price_usd":1.125,"as_of_date_value_usd":1.125,"transfer_id":"sample"}]}]}`))
+			if _, err := w.Write([]byte(`{"data":[{"chain":"sample","transaction_hash":"sample","from_address":"sample","from_address_label":"sample","to_address":"sample","to_address_label":"sample","native_value":1.125,"dated_native_price":1.125,"dated_native_value_usd":1.125,"as_of_date_native_price":1.125,"as_of_date_native_value_usd":1.125,"receipt_status":1,"block_timestamp":"sample","as_of_date":"sample","method":"sample","token_transfer_array":[{"from_address":"sample","from_address_label":"sample","to_address":"sample","to_address_label":"sample","token_address":"sample","token_symbol":"sample","token_amount":1.125,"dated_price_usd":1.125,"dated_value_usd":1.125,"as_of_date_price_usd":1.125,"as_of_date_value_usd":1.125,"transfer_id":"sample"}]}]}`)); err != nil {
+				t.Error(err)
+			}
 		}))
 		defer srv.Close()
 		c := newTestClient(t, srv)
@@ -607,7 +645,9 @@ func TestAnalyticsRoutes(t *testing.T) {
 				t.Errorf("wrong body: got %v want %v", actual, want)
 			}
 			w.Header().Set("Content-Type", "application/json")
-			w.Write([]byte(`{"data":[{"block_timestamp":"sample","transaction_hash":"sample","trader_address":"sample","action":"BUY","token_name":"sample","token_amount":1.125,"traded_token_name":"sample","traded_token_amount":1.125,"estimated_swap_price_usd":1.125,"estimated_value_usd":1.125}],"pagination":{}}`))
+			if _, err := w.Write([]byte(`{"data":[{"block_timestamp":"sample","transaction_hash":"sample","trader_address":"sample","action":"BUY","token_name":"sample","token_amount":1.125,"traded_token_name":"sample","traded_token_amount":1.125,"estimated_swap_price_usd":1.125,"estimated_value_usd":1.125}],"pagination":{}}`)); err != nil {
+				t.Error(err)
+			}
 		}))
 		defer srv.Close()
 		c := newTestClient(t, srv)
@@ -638,7 +678,9 @@ func TestAnalyticsRoutes(t *testing.T) {
 				t.Errorf("wrong body: got %v want %v", actual, want)
 			}
 			w.Header().Set("Content-Type", "application/json")
-			w.Write([]byte(`{"data":[{"address":"sample","is_smart_money":false}],"pagination":{}}`))
+			if _, err := w.Write([]byte(`{"data":[{"address":"sample","is_smart_money":false}],"pagination":{}}`)); err != nil {
+				t.Error(err)
+			}
 		}))
 		defer srv.Close()
 		c := newTestClient(t, srv)
@@ -669,7 +711,9 @@ func TestAnalyticsRoutes(t *testing.T) {
 				t.Errorf("wrong body: got %v want %v", actual, want)
 			}
 			w.Header().Set("Content-Type", "application/json")
-			w.Write([]byte(`{"data":[{"trader_address":"sample"}],"pagination":{}}`))
+			if _, err := w.Write([]byte(`{"data":[{"trader_address":"sample"}],"pagination":{}}`)); err != nil {
+				t.Error(err)
+			}
 		}))
 		defer srv.Close()
 		c := newTestClient(t, srv)
@@ -700,7 +744,9 @@ func TestAnalyticsRoutes(t *testing.T) {
 				t.Errorf("wrong body: got %v want %v", actual, want)
 			}
 			w.Header().Set("Content-Type", "application/json")
-			w.Write([]byte(`{"chain":"sample","token_address":"sample","timeframe":"sample","data":[{"interval_start":"sample","market_cap":{}}]}`))
+			if _, err := w.Write([]byte(`{"chain":"sample","token_address":"sample","timeframe":"sample","data":[{"interval_start":"sample","market_cap":{}}]}`)); err != nil {
+				t.Error(err)
+			}
 		}))
 		defer srv.Close()
 		c := newTestClient(t, srv)
@@ -731,7 +777,9 @@ func TestAnalyticsRoutes(t *testing.T) {
 				t.Errorf("wrong body: got %v want %v", actual, want)
 			}
 			w.Header().Set("Content-Type", "application/json")
-			w.Write([]byte(`{"pagination":{},"data":[{"coin":"sample"}]}`))
+			if _, err := w.Write([]byte(`{"pagination":{},"data":[{"coin":"sample"}]}`)); err != nil {
+				t.Error(err)
+			}
 		}))
 		defer srv.Close()
 		c := newTestClient(t, srv)
@@ -762,7 +810,9 @@ func TestAnalyticsRoutes(t *testing.T) {
 				t.Errorf("wrong body: got %v want %v", actual, want)
 			}
 			w.Header().Set("Content-Type", "application/json")
-			w.Write([]byte(`{"data":[{}],"pagination":{}}`))
+			if _, err := w.Write([]byte(`{"data":[{}],"pagination":{}}`)); err != nil {
+				t.Error(err)
+			}
 		}))
 		defer srv.Close()
 		c := newTestClient(t, srv)
@@ -793,7 +843,9 @@ func TestAnalyticsRoutes(t *testing.T) {
 				t.Errorf("wrong body: got %v want %v", actual, want)
 			}
 			w.Header().Set("Content-Type", "application/json")
-			w.Write([]byte(`{"data":[{"date":"sample","project_id":"sample","project_name":"sample","metrics":{}}]}`))
+			if _, err := w.Write([]byte(`{"data":[{"date":"sample","project_id":"sample","project_name":"sample","metrics":{}}]}`)); err != nil {
+				t.Error(err)
+			}
 		}))
 		defer srv.Close()
 		c := newTestClient(t, srv)
@@ -824,7 +876,9 @@ func TestAnalyticsRoutes(t *testing.T) {
 				t.Errorf("wrong body: got %v want %v", actual, want)
 			}
 			w.Header().Set("Content-Type", "application/json")
-			w.Write([]byte(`{"data":[{"project_id":"sample","project_name":"sample","sectors":["sample"],"chains":["sample"],"available_metrics":["fees"],"first_date":"sample","last_date":"sample","nansen_entity":"sample"}],"pagination":{}}`))
+			if _, err := w.Write([]byte(`{"data":[{"project_id":"sample","project_name":"sample","sectors":["sample"],"chains":["sample"],"available_metrics":["fees"],"first_date":"sample","last_date":"sample","nansen_entity":"sample"}],"pagination":{}}`)); err != nil {
+				t.Error(err)
+			}
 		}))
 		defer srv.Close()
 		c := newTestClient(t, srv)
@@ -855,7 +909,9 @@ func TestAnalyticsRoutes(t *testing.T) {
 				t.Errorf("wrong body: got %v want %v", actual, want)
 			}
 			w.Header().Set("Content-Type", "application/json")
-			w.Write([]byte(`{"data":[{"rank":1,"project_id":"sample","project_name":"sample","sectors":["sample"],"value":1.125,"previous_value":1.125,"pct_change":1.125}],"window_end_date":"sample","pagination":{}}`))
+			if _, err := w.Write([]byte(`{"data":[{"rank":1,"project_id":"sample","project_name":"sample","sectors":["sample"],"value":1.125,"previous_value":1.125,"pct_change":1.125}],"window_end_date":"sample","pagination":{}}`)); err != nil {
+				t.Error(err)
+			}
 		}))
 		defer srv.Close()
 		c := newTestClient(t, srv)
@@ -886,7 +942,9 @@ func TestAnalyticsRoutes(t *testing.T) {
 				t.Errorf("wrong body: got %v want %v", actual, want)
 			}
 			w.Header().Set("Content-Type", "application/json")
-			w.Write([]byte(`{"data":[{"project_id":"sample","project_name":"sample","coverage":{"first_date":"sample","last_date":"sample"},"latest_day":{"date":"sample","fees":1.125,"revenue":1.125},"windows":[{"window":"7d","start_date":"sample","end_date":"sample","fees":{"value":1.125,"previous_value":1.125,"pct_change":1.125},"revenue":{"value":1.125,"previous_value":1.125,"pct_change":1.125},"expenses":{"value":1.125,"previous_value":1.125,"pct_change":1.125},"earnings":{"value":1.125,"previous_value":1.125,"pct_change":1.125},"token_incentives":{"value":1.125,"previous_value":1.125,"pct_change":1.125},"buybacks":{"value":1.125,"previous_value":1.125,"pct_change":1.125},"ratios":{"revenue_to_fees":1.125,"token_incentives_to_revenue":1.125,"buybacks_to_revenue":1.125}}],"revenue_extremes":{"lowest":{"date":"sample","value":1.125},"highest":{"date":"sample","value":1.125}},"treasury":{"date":"sample","value":1.125,"avg_monthly_expenses":1.125,"runway_months":1.125,"avg_monthly_expenses_excluding_incentives":1.125,"runway_months_excluding_incentives":1.125}}],"not_found_project_ids":["sample"],"as_of_date":"sample"}`))
+			if _, err := w.Write([]byte(`{"data":[{"project_id":"sample","project_name":"sample","coverage":{"first_date":"sample","last_date":"sample"},"latest_day":{"date":"sample","fees":1.125,"revenue":1.125},"windows":[{"window":"7d","start_date":"sample","end_date":"sample","fees":{"value":1.125,"previous_value":1.125,"pct_change":1.125},"revenue":{"value":1.125,"previous_value":1.125,"pct_change":1.125},"expenses":{"value":1.125,"previous_value":1.125,"pct_change":1.125},"earnings":{"value":1.125,"previous_value":1.125,"pct_change":1.125},"token_incentives":{"value":1.125,"previous_value":1.125,"pct_change":1.125},"buybacks":{"value":1.125,"previous_value":1.125,"pct_change":1.125},"ratios":{"revenue_to_fees":1.125,"token_incentives_to_revenue":1.125,"buybacks_to_revenue":1.125}}],"revenue_extremes":{"lowest":{"date":"sample","value":1.125},"highest":{"date":"sample","value":1.125}},"treasury":{"date":"sample","value":1.125,"avg_monthly_expenses":1.125,"runway_months":1.125,"avg_monthly_expenses_excluding_incentives":1.125,"runway_months_excluding_incentives":1.125}}],"not_found_project_ids":["sample"],"as_of_date":"sample"}`)); err != nil {
+				t.Error(err)
+			}
 		}))
 		defer srv.Close()
 		c := newTestClient(t, srv)
@@ -917,7 +975,9 @@ func TestAnalyticsRoutes(t *testing.T) {
 				t.Errorf("wrong body: got %v want %v", actual, want)
 			}
 			w.Header().Set("Content-Type", "application/json")
-			w.Write([]byte(`{"data":[{"indicator_type":"sample"}]}`))
+			if _, err := w.Write([]byte(`{"data":[{"indicator_type":"sample"}]}`)); err != nil {
+				t.Error(err)
+			}
 		}))
 		defer srv.Close()
 		c := newTestClient(t, srv)
@@ -948,7 +1008,9 @@ func TestAnalyticsRoutes(t *testing.T) {
 				t.Errorf("wrong body: got %v want %v", actual, want)
 			}
 			w.Header().Set("Content-Type", "application/json")
-			w.Write([]byte(`{"pagination":{},"data":[{"token_address":"sample","token_symbol":"sample","chain":"sample"}]}`))
+			if _, err := w.Write([]byte(`{"pagination":{},"data":[{"token_address":"sample","token_symbol":"sample","chain":"sample"}]}`)); err != nil {
+				t.Error(err)
+			}
 		}))
 		defer srv.Close()
 		c := newTestClient(t, srv)
@@ -979,7 +1041,9 @@ func TestAnalyticsRoutes(t *testing.T) {
 				t.Errorf("wrong body: got %v want %v", actual, want)
 			}
 			w.Header().Set("Content-Type", "application/json")
-			w.Write([]byte(`{"pagination":{},"data":[{"chain":"sample","token_address":"sample"}]}`))
+			if _, err := w.Write([]byte(`{"pagination":{},"data":[{"chain":"sample","token_address":"sample"}]}`)); err != nil {
+				t.Error(err)
+			}
 		}))
 		defer srv.Close()
 		c := newTestClient(t, srv)
@@ -1010,7 +1074,9 @@ func TestAnalyticsRoutes(t *testing.T) {
 				t.Errorf("wrong body: got %v want %v", actual, want)
 			}
 			w.Header().Set("Content-Type", "application/json")
-			w.Write([]byte(`{"pagination":{},"data":[{"source_type":"sample","method":"sample","transaction_hash":"sample","block_timestamp":"sample","chain":"sample"}]}`))
+			if _, err := w.Write([]byte(`{"pagination":{},"data":[{"source_type":"sample","method":"sample","transaction_hash":"sample","block_timestamp":"sample","chain":"sample"}]}`)); err != nil {
+				t.Error(err)
+			}
 		}))
 		defer srv.Close()
 		c := newTestClient(t, srv)

@@ -42,7 +42,9 @@ func TestFundHoldingsRejectedLocally(t *testing.T) {
 	var requests atomic.Int32
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		requests.Add(1)
-		w.Write([]byte(`{"data":[],"pagination":{}}`))
+		if _, err := w.Write([]byte(`{"data":[],"pagination":{}}`)); err != nil {
+			t.Error(err)
+		}
 	}))
 	defer srv.Close()
 	c := newTestClient(t, srv)
@@ -78,7 +80,9 @@ func TestScreenerMigrationAndOptionalDate(t *testing.T) {
 			t.Error(err)
 		}
 		bodies <- body
-		w.Write([]byte(`{"data":[],"pagination":{}}`))
+		if _, err := w.Write([]byte(`{"data":[],"pagination":{}}`)); err != nil {
+			t.Error(err)
+		}
 	}))
 	defer srv.Close()
 	c := newTestClient(t, srv)
@@ -116,7 +120,9 @@ func TestStructuredErrorAndCreditsAreNotRetried(t *testing.T) {
 		w.Header().Set("X-Nansen-Credits-Used", "0")
 		w.Header().Set("X-Nansen-Credits-Cost", "5")
 		w.WriteHeader(http.StatusTooManyRequests)
-		w.Write([]byte(`{"code":"api_key_credit_limit_reached","message":"limit reached","request_id":"r1","param":"chain","doc_url":"https://docs.nansen.ai","retry_after":2}`))
+		if _, err := w.Write([]byte(`{"code":"api_key_credit_limit_reached","message":"limit reached","request_id":"r1","param":"chain","doc_url":"https://docs.nansen.ai","retry_after":2}`)); err != nil {
+			t.Error(err)
+		}
 	}))
 	defer srv.Close()
 	c := newTestClient(t, srv, WithRetry(2, time.Millisecond, time.Millisecond))
@@ -142,7 +148,9 @@ func TestSuccessfulResponseMetadataIsPerAttempt(t *testing.T) {
 		w.Header().Set("Sunset", "Fri, 01 Jan 2027 00:00:00 GMT")
 		w.Header().Set("Warning", "299 - deprecated")
 		w.Header().Set("X-Request-Id", "request")
-		w.Write([]byte(`{}`))
+		if _, err := w.Write([]byte(`{}`)); err != nil {
+			t.Error(err)
+		}
 	}))
 	defer srv.Close()
 	c := newTestClient(t, srv)

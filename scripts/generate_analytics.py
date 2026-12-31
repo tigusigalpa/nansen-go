@@ -311,7 +311,7 @@ for service,method,path,verb,req,response,ret in rows:
    if r.Method != "{verb.upper()}" || r.URL.Path != "{path}" {{ t.Errorf("wrong request: %s %s",r.Method,r.URL.Path) }}
    {body_check}
    w.Header().Set("Content-Type","application/json")
-   w.Write([]byte(`{resp_fixture}`))
+   if _, err := w.Write([]byte(`{resp_fixture}`)); err != nil {{ t.Error(err) }}
   }}))
   defer srv.Close()
   c := newTestClient(t,srv)
