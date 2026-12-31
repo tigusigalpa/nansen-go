@@ -112,7 +112,7 @@ client, err := nansen.New(apiKey,
 
 The API surface is split into services that hang off the client:
 
-- `client.SmartMoney` — netflows, current and historical holdings, DEX trades, perpetual trades and PnL leaderboard.
+- `client.SmartMoney` — netflows, current and historical holdings, DEX trades, perpetual trades and [PnL leaderboard](docs/smart-money-pnl-leaderboard.md).
 - `client.TokenGodMode` — token screener, flow intelligence, flows, who-bought-sold, OHLCV, holders, transfers and Hyperliquid analytics.
 - `client.Profiler` — current balances, labels (including premium labels), DEX trades, transactions, transaction lookup and Hyperliquid wallet analytics.
 - `client.Portfolio` — DeFi holdings.
